@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MasterMindMobile.Pages.ContainerPage"
+             xmlns:converters="clr-namespace:MasterMindMobile.Converters"
+             xmlns:helpers="clr-namespace:MasterMindMobile.Helpers"
+             BackgroundColor="{StaticResource DarkBackground}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:NavColorConverter x:Key="NavColorConverter"/>
+            <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Top Navbar (Shows when NOT signed in) -->
+        <Grid Grid.Row="0"
+             IsVisible="{Binding Source={x:Static helpers:GlobalValues.IsSignedIn}, 
+                                Converter={StaticResource InverseBooleanConverter}}"
+             HeightRequest="50"
+             BackgroundColor="{StaticResource CardBackground}">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Home Button -->
+            <Button Grid.Column="0"
+                    Text="Home"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="Home"
+                    Margin="20,0"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource PrimaryGreen}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Start"/>
+
+            <!-- Auth Buttons -->
+            <StackLayout Grid.Column="1"
+                         Orientation="Horizontal"
+                         Spacing="10"
+                         Margin="0,0,20,0"
+                         VerticalOptions="Center">
+
+                <Button Text="Login"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="Login"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource PrimaryGreen}"/>
+
+                <Button Text="Sign Up"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="Signup"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource PrimaryGreen}"/>
+            </StackLayout>
+        </Grid>
+
+        <!-- Main Content -->
+        <ContentView x:Name="MainContent"
+                   Grid.Row="1"/>
+
+        <!-- Bottom Navbar (Shows when signed in) -->
+        <Grid Grid.Row="2"
+              IsVisible="{Binding Source={x:Static helpers:GlobalValues.IsSignedIn}}"
+              HeightRequest="50"
+              BackgroundColor="{StaticResource CardBackground}"
+              ColumnDefinitions="*,*,*">
+
+            <Button Grid.Column="0" 
+                    Text="Profile"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="Profile"
+                    TextColor="{Binding CurrentPage, Converter={StaticResource NavColorConverter}, ConverterParameter=Profile}"
+                    BackgroundColor="Transparent"/>
+
+            <Button Grid.Column="1" 
+                    Text="Home"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="Home"
+                    TextColor="{Binding CurrentPage, Converter={StaticResource NavColorConverter}, ConverterParameter=Home}"
+                    BackgroundColor="Transparent"/>
+
+            <Button Grid.Column="2" 
+                    Text="Play"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="Play"
+                    TextColor="{Binding CurrentPage, Converter={StaticResource NavColorConverter}, ConverterParameter=Play}"
+                    BackgroundColor="Transparent"/>
+        </Grid>
+    </Grid>
+</ContentPage>

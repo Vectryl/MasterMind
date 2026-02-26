@@ -1,0 +1,793 @@
+﻿@page
+@model MasterMindWebBrowserService.Pages.GameModel
+@using Model;
+@{
+    ViewData["Title"] = "Game";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+    <link rel="stylesheet" href="~/css/game.css" />
+    int maxAttempts = 10;
+    GameLog game = (GameLog)ViewData["Game"];
+    Player player = (Player)ViewData["Player"];
+
+    string timeControlCategory = string.Empty;
+    int activeElo = player.BlitzElo; // displaying blits elo as default
+
+    ViewData["UserName"] = player.Name;
+    GameTurnList playerTurns = null;
+    Player opponent = null;
+    GameTurnList opponentTurns = null;
+    if (game != null)
+    {
+        timeControlCategory = EloCalculator.DetermineTimeControl(game.TimeControl);
+        activeElo = EloCalculator.GetEloByTimeControl(player, timeControlCategory);
+        bool isPlayer1 = game.Player1.ID == player.ID;
+        playerTurns = isPlayer1 ? game.TurnsP1 : game.TurnsP2;
+        opponent = isPlayer1 ? game.Player2 : game.Player1;
+        opponentTurns = isPlayer1 ? game.TurnsP2 : game.TurnsP1;
+        <script type="text/javascript">
+            const gameStarted = new Date('@game.Started.ToString("yyyy-MM-ddTHH:mm:ss")') // Properly formatted DateTime
+            const gameDuration = @game.TimeControl // Integer duration in seconds
+        </script>
+
+    }
+}
+<script type="text/javascript">
+    let viewMode = false;
+    let currentAttempt = @((playerTurns == null) ? 1 : playerTurns.GameTurns.Count + 1)
+
+    function setPinColor(idPart) {
+    event.preventDefault();
+
+    if (viewMode) {
+    alert('you may only watch the board in veiw mode');
+    return;
+    }
+
+    let attemptNum = idPart;
+    attemptNum = attemptNum.replace('-first', '');
+    attemptNum = attemptNum.replace('-second', '');
+    attemptNum = attemptNum.replace('-third', '');
+    attemptNum = attemptNum.replace('-fourth', '');
+
+    if (attemptNum != currentAttempt) {
+    alert('you may only place a pin in the current attempt');
+    return;
+    }
+
+    let pin = document.getElementById('attempt ' + idPart);
+    pin.style.backgroundColor = currentColor;
+
+    let place = idPart;
+    place = idPart.replace(attemptNum + '-', '');
+    document.getElementById('attemptHidden' + place).value = currentColor;
+    }
+    function colorToInt(color) {
+    const colorMap = {
+    "red": "1",
+    "yellow": "2",
+    "green": "3",
+    "orange": "4",
+    "pink": "5",
+    "purple": "6",
+    "blue": "7",
+    "white": "8"
+    };
+    return colorMap[color] || '';
+    }
+    function intToColor(code) {
+    const colorMap = {
+    "1": "red",
+    "2": "yellow",
+    "3": "green",
+    "4": "orange",
+    "5": "pink",
+    "6": "purple",
+    "7": "blue",
+    "8": "white"
+    };
+    return colorMap[code] || "transparent";
+    }
+
+    let currentColor = null;
+    function selectColor(color) {
+    event.preventDefault();
+
+    if (viewMode) {
+    alert('you may only watch the board in veiw mode');
+    return;
+    }
+
+    currentColor = color;
+    let selectColorDiv = document.getElementById('selected-color');
+
+    if (currentColor == 'black') {
+    selectColorDiv.style.backgroundColor = document.getElementById('game-board').style.backgroundColor;
+    return;
+    }
+    var button = document.querySelector('.toggle-sidebar-btn');
+    button.style.backgroundColor = color; // Update the button's background color to the selected color
+    toggleSidebar();
+    }
+
+    function submitAttempt() {
+    if (viewMode) {
+    alert('you may only watch the board in veiw mode');
+    return;
+    }
+    if (currentAttempt === 11)
+    return false;
+    if (!validateAttempt())
+    return false;
+    currentAttempt++;
+    return true;
+    }
+    let pins = [];
+    function validateAttempt() {
+
+    pins[0] = colorToInt(document.getElementById('attempt ' + currentAttempt + "-first").style.backgroundColor);
+    pins[1] = colorToInt(document.getElementById('attempt ' + currentAttempt + "-second").style.backgroundColor);
+    pins[2] = colorToInt(document.getElementById('attempt ' + currentAttempt + "-third").style.backgroundColor);
+    pins[3] = colorToInt(document.getElementById('attempt ' + currentAttempt + "-fourth").style.backgroundColor);
+
+    for (let i = 0; i < pins.length; i++) {
+    if (pins[i] == '') {
+    alert("you may not have any blank pins");
+    return false;
+    }
+    }
+
+    if (duplicateInArray(pins)) {
+    alert("you may only have one pin of a single color in an attempt");
+    return false;
+    }
+    return true;
+    }
+    function duplicateInArray(array) {
+    for (let i = 0; i < array.length - 1; i++) {
+    for (let j = i + 1; j < array.length; j++) {
+    if (array[i] == array[j])
+    return true;
+    }
+    }
+    return false;
+    }
+    function toggleSidebar() {
+    const sidebar = document.getElementById('color-sidebar');
+    const currentRight = sidebar.style.right;
+
+    // If the sidebar is hidden, show it
+    if (currentRight === '0px') {
+    sidebar.style.right = '-250px';
+    } else {
+    sidebar.style.right = '0px';
+    }
+    }
+</script>
+
+<div id="game-container">
+    <div id="game">
+        <div id="game-controls">
+            <div class="control-buttons">
+                <form method='post' onsubmit='return submitAttempt()'>
+                    @if (game == null)
+                    {
+                        <button class='control-button' disabled>Submit</button>
+                    }
+                    else if (Constants.bots.Contains(game.Player2)) // if bot game
+                    {
+                        <button type='submit' asp-page-handler='PlayMoveBot' class='control-button'>Submit</button>
+                    }
+                    else
+                    {
+                        <button type='submit' asp-page-handler='PlayMove' class='control-button'>Submit</button>
+                    }
+                    <input type="hidden" name="CurrentTurnFirst" value="@Model.CurrentTurnFirst" id="attemptHiddenfirst">
+                    <input type="hidden" name="CurrentTurnSecond" value="@Model.CurrentTurnSecond" id="attemptHiddensecond">
+                    <input type="hidden" name="CurrentTurnThird" value="@Model.CurrentTurnThird" id="attemptHiddenthird">
+                    <input type="hidden" name="CurrentTurnFourth" value="@Model.CurrentTurnFourth" id="attemptHiddenfourth">
+                </form>
+                <form method="post">
+                    <button asp-page-handler="Forfeit" class="control-button">Forfeit</button>
+                </form>
+
+            </div>
+        </div>
+
+        <div id="game-board">
+            @if (playerTurns == null)
+            {
+                @for (int i = maxAttempts; i >= 1; i--)
+                {
+                    <div class="attempt-group">
+                        <div class="game-component score">
+                            <div class="score-pin" id="score @i-first"></div>
+                            <div class="score-pin" id="score @i-second"></div>
+                            <div class="score-pin" id="score @i-third"></div>
+                            <div class="score-pin" id="score @i-fourth"></div>
+                        </div>
+                        <div class="game-component attempt">
+                            <button class="attempt-pin" id="attempt @i-first" onclick="setPinColor('@i-first')"><span>@i</span></button>
+                            <button class="attempt-pin" id="attempt @i-second" onclick="setPinColor('@i-second')"><span>@i</span></button>
+                            <button class="attempt-pin" id="attempt @i-third" onclick="setPinColor('@i-third')"><span>@i</span></button>
+                            <button class="attempt-pin" id="attempt @i-fourth" onclick="setPinColor('@i-fourth')"><span>@i</span></button>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                int currentTurn = playerTurns.GameTurns.Count;
+
+                // Render empty slots for remaining attempts
+                @for (int i = 10; i > currentTurn; i--)
+                {
+                    <div class="attempt-group">
+                        <div class="game-component score">
+                            <div class="score-pin" id="score @i-first"></div>
+                            <div class="score-pin" id="score @i-second"></div>
+                            <div class="score-pin" id="score @i-third"></div>
+                            <div class="score-pin" id="score @i-fourth"></div>
+                        </div>
+                        <div class="game-component attempt">
+                            <button class="attempt-pin" id="attempt @i-first" onclick="setPinColor('@i-first')"><span>@i</span></button>
+                            <button class="attempt-pin" id="attempt @i-second" onclick="setPinColor('@i-second')"><span>@i</span></button>
+                            <button class="attempt-pin" id="attempt @i-third" onclick="setPinColor('@i-third')"><span>@i</span></button>
+                            <button class="attempt-pin" id="attempt @i-fourth" onclick="setPinColor('@i-fourth')"><span>@i</span></button>
+                        </div>
+                    </div>
+                }
+                int co = 0;
+                @foreach (GameTurn turn in playerTurns.GameTurns.Reverse<GameTurn>())
+                {
+                    if (co == 10)
+                        break;
+                    co++;
+                    int[] score = new int[] { int.Parse(turn.Score.Substring(0, 1)), int.Parse(turn.Score.Substring(1, 1)) };
+                    string[] intToPos = new string[] { "first", "second", "third", "fourth" };
+                    <div class="attempt-group">
+                        <div class="game-component score">
+                            @for (int i = 0; i < 4; i++)
+                            {
+                                @if (score[0] > 0)
+                                {
+                                    <div class="score-pin red" id="score @i-@intToPos[i]"></div>
+                                    score[0]--;
+                                }
+                                else if (score[1] > 0)
+                                {
+                                    <div class="score-pin yellow" id="score @i-@intToPos[i]"></div>
+                                    score[1]--;
+                                }
+                                else
+                                {
+                                    <div class="score-pin" id="score @i-@intToPos[i]"></div>
+                                }
+                            }
+                        </div>
+                        <div class="game-component attempt">
+                            @for (int i = 0; i < turn.Guess.Length; i++)
+                            {
+                                <button class="attempt-pin @GameModel.IntToColor(turn.Guess[i])" id="attempt @currentTurn-@i" disabled></button>
+                            }
+                        </div>
+                    </div>
+                    currentTurn--;
+                }
+                if (game.Winner != -1) // game ended
+                {
+                    bool isDraw = game.Winner == 1;
+                    bool isWon = game.Winner == player.ID ? true : false;
+                    if (isDraw)
+                    {
+
+                        <div class="game-over">
+                            <div>Draw</div>
+                            <form method="get">
+                                <button type='submit'>Play Again</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="game-over">
+                            <div>@(isWon ? "You Won" : "You Lost") Against @(opponent.Name)!</div>
+                            <form method="get">
+                                <button type='submit'>Play Again</button>
+                            </form>
+                        </div>
+                    }
+                }
+            }
+        </div>
+
+        <div id="color-sidebar" class="color-sidebar">
+            <div class="color-option red" onclick="selectColor('red')"></div>
+            <div class="color-option yellow" onclick="selectColor('yellow')"></div>
+            <div class="color-option green" onclick="selectColor('green')"></div>
+            <div class="color-option orange" onclick="selectColor('orange')"></div>
+            <div class="color-option pink" onclick="selectColor('pink')"></div>
+            <div class="color-option purple" onclick="selectColor('purple')"></div>
+            <div class="color-option blue" onclick="selectColor('blue')"></div>
+            <div class="color-option white" onclick="selectColor('white')"></div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()"></button>
+
+    </div>
+
+    <div id="game-data-container">
+        <div id="game-data">
+            <div class="data">
+                @if (game == null && !player.IsInQueue)
+                {
+                    <div>
+                        <form method='post' class="game-options">
+                            @if (MatchmakingData.Instance.IsActive)
+                            {
+                                <input type='hidden' name='timeControl' id='timeControl' value='150' />
+                                <div class='game-option'>
+                                    <button class='game-option' id="play-online" type='submit' asp-page-handler='QueueMatch'>Play Online</button>
+                                    <div class="partition"></div>
+                                    <button aria-label="Display Time Control Options" class='game-option toggle-button' type="button" id="toggleTimeControl" onclick="showOptions('timeControl-options')">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                                            <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                            <g id="SVGRepo_iconCarrier">
+                                                <path id="time-svg" d="M17 9.5L12 14.5L7 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
+                                            </g>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="match-options" id="timeControl-options">
+                                    <button class="match-option" type='button' onclick='selectTimeControl(60)'>1 min</button>
+                                    <button class="match-option" type='button' onclick='selectTimeControl(150)'>2.5 min</button>
+                                    <button class="match-option" type='button' onclick='selectTimeControl(300)'>5 min</button>
+                                </div>
+                            }
+
+                            <input type='hidden' name='bot' id='botInput' value='1' />
+                            <div class='game-option'>
+                                <button class='game-option' id="play-bot" type='submit' asp-page-handler='PlayWithBot'>Play vs Bot</button>
+                                <div class="partition"></div>
+                                <button aria-label="Display Bot Options" class='game-option toggle-button' type="button" id="toggleBot" onclick="showOptions('bot-options')">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                        <g id="SVGRepo_iconCarrier">
+                                            <path id="bot-svg" d="M17 9.5L12 14.5L7 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </g>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="match-options" id="bot-options">
+                                <button class="match-option" type='button' onclick="selectBot('1')">@Constants.bots[0].Name</button>
+                                <button class="match-option" type='button' onclick="selectBot('2')">@Constants.bots[1].Name</button>
+                                <button class="match-option" type='button' onclick="selectBot('3')">@Constants.bots[2].Name</button>
+                                <button class="match-option" type='button' onclick="selectBot('4')">@Constants.bots[3].Name</button>
+                                <button class="match-option" type='button' onclick="selectBot('5')">@Constants.bots[4].Name</button>
+                            </div>
+                        </form>
+
+                        <script>
+                            let playOnline;
+                            let playBot;
+
+                            function showOptions(id) {
+                                let pathId = (id == 'timeControl-options') ? 'time-svg' : 'bot-svg';
+                                let path = document.getElementById(pathId)
+                                if (path.getAttribute('d') === 'M7 14.5L12 9.5L17 14.5')
+                                    path.setAttribute('d', 'M17 9.5L12 14.5L7 9.5');
+                                else
+                                    path.setAttribute('d', 'M7 14.5L12 9.5L17 14.5');
+
+                                document.getElementById(id).classList.toggle('match-options-active');
+                            }
+
+                            function setCookie(name, value, maxAge = 86400) {
+                                document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; Secure; SameSite=Strict`;
+                            }
+                            function getCookie(name) {
+                                const value = `; ${document.cookie}`;
+                                const parts = value.split(`; ${name}=`);
+                                if (parts.length === 2) return parts.pop().split(';').shift();
+                                return null;
+                            }
+
+                            function selectTimeControl(timeControl) {
+                                document.getElementById('timeControl').value = timeControl;
+                                playOnline.innerHTML = 'Play <div style="display:flex; align-items: center;">' + getTimeControlText(timeControl) + '</div>';
+                                setCookie('timeControl', timeControl);
+                            }
+                            function getTimeControlText(timeControl) {
+
+                                if (timeControl <= 120)
+                                    return '<svg version="1.1" id="_x32_" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32px" height="32px" viewBox="-128 -128 768.00 768.00" xml:space="preserve" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <style type="text/css">  .st0{fill:#c9cc24;}  </style> <g> <path class="st0" d="M495.212,16.785c-44.125-44.141-188.297,5.875-250.078,67.656S61.79,267.8,61.79,267.8l182.406,182.407 c0,0,121.563-121.579,183.359-183.36C489.321,205.082,539.337,60.91,495.212,16.785z"></path> <polygon class="st0" points="0.009,329.597 182.399,512.004 217.712,476.691 35.306,294.285 "></polygon> </g> </g></svg>' + "Bullet";
+                                else if (timeControl < 300)
+                                    return '<svg width="32px" height="32px" viewBox="0 0 1024.00 1024.00" class="icon" version="1.1" xmlns="http://www.w3.org/2000/svg" fill="#000000" transform="rotate(0)matrix(1, 0, 0, 1, 0, 0)" stroke="#000000" stroke-width="0.01024"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="2.048"></g><g id="SVGRepo_iconCarrier"><path d="M643.84 449.28l-243.2 435.2 76.8-332.8-102.4-12.8 230.4-448-76.8 345.6z" fill="#FAC546"></path><path d="M400.64 897.28c-1.28 0-2.56 0-5.12-1.28-6.4-2.56-8.96-8.96-7.68-15.36L462.08 563.2l-88.32-11.52c-3.84 0-7.68-2.56-10.24-6.4s-2.56-7.68 0-11.52l230.4-448c2.56-5.12 10.24-8.96 15.36-6.4 6.4 2.56 8.96 8.96 7.68 15.36l-74.24 331.52 101.12 11.52c3.84 0 7.68 2.56 10.24 6.4s1.28 8.96 0 11.52l-243.2 435.2c-1.28 3.84-5.12 6.4-10.24 6.4z m-6.4-368.64l84.48 10.24c3.84 0 6.4 2.56 8.96 5.12 2.56 2.56 2.56 6.4 2.56 10.24l-56.32 245.76 189.44-340.48-96-10.24c-3.84 0-6.4-2.56-8.96-5.12s-2.56-6.4-2.56-10.24l55.04-248.32-176.64 343.04z" fill="currentColor"></path></g></svg>' + "Blitz";
+                                else
+                                    return '<svg width="32px" height="32px" viewBox="-4 -4 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M5.06152 12C5.55362 8.05369 8.92001 5 12.9996 5C17.4179 5 20.9996 8.58172 20.9996 13C20.9996 17.4183 17.4179 21 12.9996 21H8M13 13V9M11 3H15M3 15H8M5 18H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>' + "Rapid";
+
+                            }
+
+                            function selectBot(botId) {
+                                document.getElementById('botInput').value = botId;
+                                playBot.innerText = 'Play ' + getBotName(botId);
+                                setCookie('botId', botId);
+                            }
+                            function getBotName(botId) {
+                                switch (botId) {
+
+                                    case '1':
+                                        return 'Martin';
+                                    case '2':
+                                        return 'Edwin';
+                                    case '3':
+                                        return 'Mittens';
+                                    case '4':
+                                        return 'Mysterio';
+                                    case '5':
+                                        return 'Alejandro';
+
+                                    default:
+                                        return botId;
+                                }
+                            }
+
+                            function initializeFromCookies() {
+                                let timeControlCookie = getCookie('timeControl');
+                                let botIdCookie = getCookie('botId');
+
+                                playOnline = document.getElementById('play-online');
+                                playBot = document.getElementById('play-bot');
+
+                                if (!timeControlCookie) {
+                                    timeControlCookie = 150;
+                                    setCookie('timeControl', timeControlCookie);
+                                }
+                                selectTimeControl(timeControlCookie);
+
+                                if (!botIdCookie) {
+                                    botIdCookie = '1';
+                                    setCookie('botId', 1);
+                                }
+                                selectBot(botIdCookie);
+                            }
+
+                            window.addEventListener('load', initializeFromCookies);
+                        </script>
+                    </div>
+                }
+                else if (player.IsInQueue)
+                {
+                    <div class="looking-for-match">
+                        <div>Looking For Match</div>
+                        <div id="looking-for-match-timer"></div>
+                        <form method="post">
+                            <button type="submit" asp-page-handler="TryDequeue" class="control-button">Cancel</button>
+                        </form>
+                    </div>
+                    <script>
+                        let time = 0;
+                        let tStart;
+                        let lookingForMatchTimer = document.getElementById('looking-for-match-timer');
+
+                        const socket = new WebSocket(`wss://@Program.ip:7078/game-queue`);
+
+                        socket.onopen = () => {
+                            tStart = Date.now();
+                        };
+
+                        // Handle messages from the server
+                        socket.onmessage = function (event) {
+                            const data = event.data;
+
+                            // Calculate elapsed time since connection opened
+                            const tNow = Date.now();
+                            time = tNow - tStart;
+
+                            lookingForMatchTimer.innerHTML = Math.round(time / 1000) + 's';
+
+                            if (data === '1') {
+                                socket.close();
+                                window.location.replace('/Game');
+                            }
+                        };
+
+                        socket.onclose = (event) => {
+                            console.log(`WebSocket closed: code=${event.code}, reason=${event.reason}`);
+                            window.location.replace('/Game');
+                        };
+
+                        function closeWebSocket() {
+                            if (socket.readyState === WebSocket.OPEN) {
+                                console.log("Closing WebSocket connection...");
+                                socket.close(1000, "Client closed the connection");
+                            } else {
+                                console.log("WebSocket is not open.");
+                            }
+                        }
+
+                        window.addEventListener("beforeunload", () => {
+                            if (socket.readyState === WebSocket.OPEN) {
+                                socket.close(1000, "Page unloaded");
+                            }
+                        });
+
+                        window.addEventListener("unload", () => {
+                            if (socket.readyState === WebSocket.OPEN) {
+                                socket.close(1000, "Page unloaded");
+                            }
+                        });
+
+                        socket.onerror = function (error) {
+                            console.error("WebSocket Error: ", error);
+                            window.location.replace('/Game');
+                        };
+                    </script>
+
+                }
+                else if (player.IsPlaying)
+                {
+                    <div id="game-timer">
+                        <div id="time-left" style="align-self: center;">Time Left </div>
+                        <div id="timer-clock"></div>
+                    </div>
+                    <script>
+                        let timerInterval;
+                        document.addEventListener('DOMContentLoaded', () => {
+                            let checkGameExpiredTimeout; // Timeout to check for game expiration
+                            let redirecting = false; // Prevent multiple redirects
+
+                            const checkGameExpiration = () => {
+                                if (redirecting) return; // If already redirecting, skip further checks
+
+                                const now = new Date()
+                                const elapsedMilliseconds = now - gameStarted;
+                                const remainingMilliseconds = (gameDuration * 1000) - elapsedMilliseconds;
+
+                                if (remainingMilliseconds <= 0) {
+                                    redirecting = true; // Mark redirection as in progress
+                                    clearInterval(timerInterval); // Stop updating the countdown
+                                    clearTimeout(checkGameExpiredTimeout); // Clear the expiration check
+                                    if (elapsedMilliseconds < @game.TimeControl * 1000 + 100) {
+                                        let x = 0;
+                                        sleep(100).then(() => {
+                                            x++;
+                                        });
+                                    }
+                                    window.location.replace('/Game'); // Redirect to the game page
+                                }
+                            };
+                            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+                            const isGameFinished = '@game.IsFinished';
+                            if (isGameFinished !== 'True')
+                                checkGameExpiredInterval = setInterval(checkGameExpiration, 1000); // Check expiration
+                        });
+                    </script>
+                    <hr style="margin: 0 0.5rem; border-color: var(--bg-active); border-style: solid none none;" />
+
+                    // for getting opponent move updates.
+                    if (!Constants.bots.Contains(game.Player2))
+                    {
+                        <script>
+                            function renderOpponentTurns(data, turnID) {
+                                const container = document.getElementById("opponent-turns");
+
+                                if (!container) {
+                                    console.error("Opponent turns container not found.");
+                                    return;
+                                }
+
+                                const attemptGroup = document.createElement("div");
+                                attemptGroup.classList.add("attempt-group");
+
+                                const attemptLabel = document.createElement("div");
+                                attemptLabel.textContent = `Attempt ${turnID}`;
+                                attemptGroup.appendChild(attemptLabel);
+
+                                const scoreDiv = document.createElement("div");
+                                scoreDiv.classList.add("game-component", "score");
+
+                                let turn = {
+                                    score: {
+                                        red: Math.floor(data / 100), // Extract hundreds digit for "red"
+                                        yellow: Math.floor((data / 10) % 10), // Extract tens digit for "yellow"
+                                    },
+                                    pins: ["first", "second", "third", "fourth"], // Example placeholder pins
+                                };
+
+                                let red = turn.score.red;
+                                let yellow = turn.score.yellow;
+
+                                turn.pins.forEach((position, index) => {
+                                    const scorePin = document.createElement("div");
+                                    if (red > 0) {
+                                        scorePin.classList.add("score-pin", "red");
+                                        red--;
+                                    } else if (yellow > 0) {
+                                        scorePin.classList.add("score-pin", "yellow");
+                                        yellow--;
+                                    } else {
+                                        scorePin.classList.add("score-pin");
+                                    }
+                                    scorePin.id = `score-${index}-${position}`;
+                                    scoreDiv.appendChild(scorePin);
+                                });
+
+                                attemptGroup.appendChild(scoreDiv);
+                                container.appendChild(attemptGroup);
+                            }
+
+                            const interval = 50;
+                            let latestTurn = 0;
+
+                            const socket = new WebSocket(`wss://@Program.ip:7078/game-ongoing`);
+
+                            socket.onmessage = function (event) {
+                                const rawData = event.data;
+
+                                const parts = rawData.split(',');
+
+                                const turnData = parts[0];
+                                const timeData = parts[1];
+
+                                const timeLeft = parseInt(timeData, 10);
+                                updateCountdown(timeLeft);
+
+                                const xxx = parseInt(turnData, 10);
+
+                                if (xxx == 2) {
+                                    socket.close();
+                                    window.location.replace("/Game");
+                                    return;
+                                }
+
+                                if (latestTurn === xxx % 10) {
+                                    return;
+                                }
+
+                                latestTurn++;
+                                renderOpponentTurns(xxx, latestTurn);
+                            };
+
+                            socket.onerror = function (error) {
+                                console.error("WebSocket Error:", error);
+                            };
+
+                                window.addEventListener("beforeunload", () => {
+                                if (socket.readyState === WebSocket.OPEN) {
+                                    socket.close(1000, "Page unloaded");
+                                }
+                            });
+
+                            function updateCountdown(remainingMilliseconds) {
+                                const timerClock = document.getElementById('timer-clock'); // Countdown display
+
+                                if (remainingMilliseconds <= 0) {
+                                    clearInterval(timerInterval); // Stop the countdown
+                                    timerClock.textContent = "Time's up!";
+                                    return;
+                                }
+
+                                const remainingSeconds = Math.floor(remainingMilliseconds / 1000);
+                                const remainingTenthMilliseconds = Math.floor((remainingMilliseconds % 1000) / 100);
+
+                                const minutes = Math.floor(remainingSeconds / 60);
+                                const seconds = remainingSeconds % 60;
+
+                                // Display tenths of a second if under one minute
+                                if (remainingSeconds < 60) {
+                                    timerClock.textContent = `${seconds.toString().padStart(2, '0')}.${remainingTenthMilliseconds}`;
+                                } else {
+                                    timerClock.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                                }
+                            }
+                        </script>
+                    }
+                    else
+                    {
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const interval = 100; // Countdown interval
+                                const now = new Date()
+                                const elapsedMilliseconds = now - gameStarted;
+                                let remainingMilliseconds = (gameDuration * 1000) - elapsedMilliseconds;
+
+                                function updateCountdown() {
+                                    remainingMilliseconds -= interval;
+                                    const timerClock = document.getElementById('timer-clock'); // Countdown display
+
+                                    if (remainingMilliseconds <= 0) {
+                                        clearInterval(timerInterval); // Stop the countdown
+                                        timerClock.textContent = "Time's up!";
+                                        return;
+                                    }
+
+                                    const remainingSeconds = Math.floor(remainingMilliseconds / 1000);
+                                    const remainingTenthMilliseconds = Math.floor((remainingMilliseconds % 1000) / 100);
+
+                                    const minutes = Math.floor(remainingSeconds / 60);
+                                    const seconds = remainingSeconds % 60;
+
+                                    // Display tenths of a second if under one minute
+                                    if (remainingSeconds < 60) {
+                                        timerClock.textContent = `${seconds.toString().padStart(2, '0')}.${remainingTenthMilliseconds}`;
+                                    } else {
+                                        timerClock.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                                    }
+                                }
+
+                                const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+                                const isGameFinished = '@game.IsFinished';
+                                if (isGameFinished !== 'True') {
+                                    timerInterval = setInterval(updateCountdown, 100); // Update countdown display
+                                }
+                                else
+                                    updateCountdown();
+                            });
+                        </script>
+                    }
+                }
+                @if (opponentTurns != null)
+                {
+                    <div class="turn-data">
+                        <div>Latest Opponent Score:</div>
+                        <div id="opponent-turns">
+                            @foreach (GameTurn turn in opponentTurns.GameTurns.Reverse<GameTurn>())
+                            {
+                                int[] score = new int[] { int.Parse(turn.Score.Substring(0, 1)), int.Parse(turn.Score.Substring(1, 1)) };
+                                string[] intToPos = new string[] { "first", "second", "third", "fourth" };
+                                <div class="attempt-group">
+                                    Attempt @turn.ID
+                                    <div class="game-component score">
+                                        @for (int i = 0; i < 4; i++)
+                                        {
+                                            @if (score[0] > 0)
+                                            {
+                                                <div class="score-pin red" id="score @i-@intToPos[i]"></div>
+                                                score[0]--;
+                                            }
+                                            else if (score[1] > 0)
+                                            {
+                                                <div class="score-pin yellow" id="score @i-@intToPos[i]"></div>
+                                                score[1]--;
+                                            }
+                                            else
+                                            {
+                                                <div class="score-pin" id="score @i-@intToPos[i]"></div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (opponent != null)
+                {
+                    int opponentElo = EloCalculator.GetEloByTimeControl(opponent, timeControlCategory);
+                    <div class="player-data">
+                        @(opponent.Name) (@(opponentElo))
+                    </div>
+                }
+
+                <div class="player-data">
+                    @(player.Name) (@(activeElo))
+                </div>
+            </div>
+            <div class="color-bar">
+                <div class="color-option red" onclick="selectColor('red')"></div>
+                <div class="color-option yellow" onclick="selectColor('yellow')"></div>
+                <div class="color-option green" onclick="selectColor('green')"></div>
+                <div class="color-option orange" onclick="selectColor('orange')"></div>
+                <div class="color-option pink" onclick="selectColor('pink')"></div>
+                <div class="color-option purple" onclick="selectColor('purple')"></div>
+                <div class="color-option blue" onclick="selectColor('blue')"></div>
+                <div class="color-option white" onclick="selectColor('white')"></div>
+            </div>
+        </div>
+    </div>
+</div>

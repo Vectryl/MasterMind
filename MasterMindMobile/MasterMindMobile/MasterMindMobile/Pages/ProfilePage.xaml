@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:MasterMindMobile.Converters"
+             x:Class="MasterMindMobile.Pages.ProfilePage"
+             Title="My Profile">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:EmptyCollectionToVisibilityConverter x:Key="EmptyCollectionToVisibilityConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <ScrollView>
+        <StackLayout Padding="20" Spacing="15">
+
+            <!-- User Info Section -->
+            <Frame BackgroundColor="{StaticResource CardBackground}"
+                   CornerRadius="10"
+                   Padding="15">
+                <Grid ColumnDefinitions="*,*">
+                    <StackLayout Grid.Column="0" Spacing="8">
+                        <Label Text="{Binding Profile.Name}"
+                        FontAttributes="Bold"
+                            FontSize="Medium"
+                            TextColor="{StaticResource TextWhite}"/>
+
+                        <Label Text="{Binding JoinDate}"
+                            TextColor="{StaticResource TextWhite}"/>
+                    </StackLayout>
+
+                    <StackLayout Grid.Column="1" Spacing="8">
+                        <Label Text="{Binding BulletElo, StringFormat='Bullet: {0}'}"
+                               TextColor="{StaticResource TextWhite}"/>
+                        <Label Text="{Binding BlitzElo, StringFormat='Blitz: {0}'}"
+                               TextColor="{StaticResource TextWhite}"/>
+                        <Label Text="{Binding RapidElo, StringFormat='Rapid: {0}'}"
+                               TextColor="{StaticResource TextWhite}"/>
+                    </StackLayout>
+                </Grid>
+            </Frame>
+
+            <!-- Edit Form -->
+            <Frame BackgroundColor="{StaticResource CardBackground}"
+                   CornerRadius="10"
+                   Padding="15">
+                <StackLayout Spacing="12">
+                    <Entry Placeholder="Username"
+                           Text="{Binding EditName}"
+                           TextColor="{StaticResource TextWhite}"/>
+
+                    <Entry Placeholder="Email"
+                           Keyboard="Email"
+                           Text="{Binding EditEmail}"
+                           TextColor="{StaticResource TextWhite}"/>
+
+                    <Entry Placeholder="Current Password"
+                           IsPassword="True"
+                           Text="{Binding CurrentPassword}"
+                           TextColor="{StaticResource TextWhite}"/>
+
+                    <Entry Placeholder="New Password"
+                           IsPassword="True"
+                           Text="{Binding NewPassword}"
+                           TextColor="{StaticResource TextWhite}"/>
+
+                    <Entry Placeholder="Confirm Password"
+                           IsPassword="True"
+                           Text="{Binding ConfirmPassword}"
+                           TextColor="{StaticResource TextWhite}"/>
+
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="Red"
+                           IsVisible="{Binding HasError}"/>
+
+                    <Button Text="Save Changes"
+                            Command="{Binding SaveCommand}"
+                            BackgroundColor="{StaticResource PrimaryGreen}"
+                            TextColor="White"
+                            CornerRadius="25"/>
+                </StackLayout>
+            </Frame>
+
+            <!-- Recent Games -->
+            <Frame BackgroundColor="{StaticResource CardBackground}"
+       CornerRadius="10"
+       Padding="15"
+       VerticalOptions="Start">
+                <!-- Crucial for height adjustment -->
+                <StackLayout>
+                    <Label Text="Recent Games"
+               FontAttributes="Bold"
+               FontSize="Medium"
+               TextColor="{StaticResource TextWhite}"/>
+
+                    <!-- Replace CollectionView with StackLayout + BindableLayout -->
+                    <StackLayout BindableLayout.ItemsSource="{Binding RecentGames}"
+                     Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Frame Padding="10" 
+                           BackgroundColor="#202020"
+                           VerticalOptions="Start">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <Label Text="{Binding OpponentName, StringFormat='Opponent - {0}'}"
+                                   TextColor="{StaticResource TextWhite}"/>
+                                        <Label Grid.Column="1"
+                                   Text="{Binding Result, StringFormat='Result - {0}'}"
+                                   TextColor="{StaticResource TextWhite}"/>
+                                        <Label Grid.Column="2"
+                                   Text="{Binding Date, StringFormat='Date - {0}'}"
+                                   TextColor="{StaticResource TextWhite}"/>
+                                    </Grid>
+                                </Frame>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+
+                        <!-- Empty View -->
+                        <StackLayout.IsVisible>
+                            <Binding Path="RecentGames"
+                         Converter="{StaticResource EmptyCollectionToVisibilityConverter}"/>
+                        </StackLayout.IsVisible>
+
+                        <Label Text="No recent games found"
+                             IsVisible="{Binding RecentGames.Count, Converter={StaticResource EmptyCollectionToVisibilityConverter}}"
+                             HorizontalOptions="Center"
+                             TextColor="{StaticResource TextWhite}"/>
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- Logout Button -->
+            <Button Text="Log Out"
+                    Clicked="OnLogOutClicked"
+                    BackgroundColor="{StaticResource ErrorRed}"
+                    TextColor="White"
+                    CornerRadius="25"
+                    Margin="0,20"
+                    HorizontalOptions="FillAndExpand"/>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

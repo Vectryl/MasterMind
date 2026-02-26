@@ -1,0 +1,29 @@
+﻿<!-- App.xaml -->
+<Application xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MasterMindMobile.App"
+            xmlns:converters="clr-namespace:MasterMindMobile.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Color Scheme -->
+            <Color x:Key="PrimaryGreen">#779556</Color>
+            <Color x:Key="DarkBackground">#1a1a1a</Color>
+            <Color x:Key="CardBackground">#2c2c2c</Color>
+            <Color x:Key="TextWhite">#ffffff</Color>
+            <Color x:Key="ErrorRed">#c60000</Color>
+
+            <!-- Styles -->
+            <Style TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextWhite}" />
+                <Setter Property="FontFamily" Value="Roboto" />
+            </Style>
+
+            <Style TargetType="Frame">
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                <Setter Property="CornerRadius" Value="10" />
+            </Style>
+        </ResourceDictionary>
+
+        <converters:NavColorConverter x:Key="NavColorConverter"/>
+    </Application.Resources>
+</Application>

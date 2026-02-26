@@ -1,0 +1,195 @@
+﻿<Page x:Class="MasterMindDesktopControl.UserControlPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="User Control" 
+      Background="{DynamicResource BackgroundBrush}">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Reference the theme resource dictionary -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="3*"/>
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Width="400" Margin="20">
+                <!-- Header -->
+                <TextBlock Text="User Control" FontSize="24" FontWeight="Bold" 
+                   Foreground="{DynamicResource ForegroundBrush}" 
+                   HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+                <!-- Get User by ID -->
+                <TextBlock Text="User ID:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBox x:Name="UserIdTextBox" Width="250" Height="30" 
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}" />
+                    <Button Content="Get by ID" Width="100" Click="GetUserById_Click"
+                    Background="{DynamicResource ButtonBrush}" 
+                    Foreground="{DynamicResource ForegroundBrush}" Margin="5,0,0,0"/>
+                </StackPanel>
+
+                <!-- Get User by Name -->
+                <TextBlock Text="User Name:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBox x:Name="UserNameTextBox" Width="250" Height="30" 
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}" />
+                    <Button Content="Get by Name" Width="100" Click="GetUserByName_Click"
+                    Background="{DynamicResource ButtonBrush}" 
+                    Foreground="{DynamicResource ForegroundBrush}" Margin="5,0,0,0"/>
+                </StackPanel>
+
+                <!-- Display User Details -->
+                <TextBlock x:Name="UserDetailsText" FontSize="16" 
+                   Foreground="{DynamicResource ForegroundBrush}" 
+                   Text="User details will appear here" 
+                   TextWrapping="Wrap" Margin="0,5,0,15"/>
+
+                <!-- Insert/Update User Info Section -->
+                <TextBlock Text="New/Update User Info:" FontWeight="Bold" 
+                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,10,0,5"/>
+
+                <!-- Always submitted: User ID -->
+                <TextBlock Text="User ID:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <TextBox x:Name="NewUserIdTextBox" Width="300" Height="30"
+                 Background="{DynamicResource TextBoxBackgroundBrush}" 
+                 Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+
+                <!-- User Name with Toggle -->
+                <TextBlock Text="User Name:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <TextBox x:Name="NewUserNameTextBox" Width="300" Height="30"
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}"/>
+                    <CheckBox x:Name="IncludeUserNameCheckBox" Content="Submit" Margin="5,0,0,0" 
+                      VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+                </StackPanel>
+
+                <!-- User Email with Toggle -->
+                <TextBlock Text="User Email:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <TextBox x:Name="NewUserEmailTextBox" Width="300" Height="30"
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}"/>
+                    <CheckBox x:Name="IncludeUserEmailCheckBox" Content="Submit" Margin="5,0,0,0" 
+                      VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+                </StackPanel>
+
+                <!-- User Elo with Toggle -->
+                <TextBlock Text="User Elo:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <TextBox x:Name="NewUserEloTextBox" Width="300" Height="30"
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}"/>
+                    <CheckBox x:Name="IncludeUserEloCheckBox" Content="Submit" Margin="5,0,0,0" 
+                      VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+                </StackPanel>
+
+                <!-- Password Field with Toggle -->
+                <TextBlock Text="Password:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                    <PasswordBox x:Name="NewUserPasswordBox" Width="300" Height="30"
+                         Background="{DynamicResource TextBoxBackgroundBrush}" 
+                         Foreground="{DynamicResource ForegroundBrush}"/>
+                    <CheckBox x:Name="IncludeUserPasswordCheckBox" Content="Submit" Margin="5,0,0,0" 
+                      VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+                </StackPanel>
+
+                <!-- Insert and Update Buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                    <Button Content="Insert User" Click="InsertUser_Click" Width="120"
+                    Background="{DynamicResource ButtonBrush}" 
+                    Foreground="{DynamicResource ForegroundBrush}" Margin="5"/>
+                    <Button Content="Update User" Click="UpdateUser_Click" Width="120"
+                    Background="{DynamicResource ButtonBrush}" 
+                    Foreground="{DynamicResource ForegroundBrush}" Margin="5"/>
+                </StackPanel>
+
+                <!-- Update Elo Section -->
+                <TextBlock Text="Update User Elo:" FontWeight="Bold" 
+                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,10,0,5"/>
+                <TextBlock Text="User ID:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <TextBox x:Name="UpdateUserIdTextBox" Width="300" Height="30"
+                 Background="{DynamicResource TextBoxBackgroundBrush}" 
+                 Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+                <TextBlock Text="New Elo:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <TextBox x:Name="UpdateUserEloTextBox" Width="300" Height="30"
+                 Background="{DynamicResource TextBoxBackgroundBrush}" 
+                 Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+                <TextBlock Text="Time Control:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,5,0,0"/>
+                <ComboBox x:Name="TimeControlComboBox" Width="300" Height="30" Margin="0,0,0,15"
+                  Background="{DynamicResource TextBoxBackgroundBrush}" 
+                  Foreground="{DynamicResource ForegroundBrush}">
+                    <ComboBox.ItemContainerStyle>
+                        <Style TargetType="ComboBoxItem">
+                            <Setter Property="Background" Value="{DynamicResource TextBoxBackgroundBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                        </Style>
+                    </ComboBox.ItemContainerStyle>
+                    <ComboBoxItem Content="Bullet" Tag="0"/>
+                    <ComboBoxItem Content="Blitz" Tag="1"/>
+                    <ComboBoxItem Content="Rapid" Tag="2"/>
+                </ComboBox>
+                <Button Content="Update Elo" Click="UpdateUserElo_Click" Width="200"
+                Background="{DynamicResource ButtonBrush}" 
+                Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </ScrollViewer>
+
+
+        <StackPanel Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="20">
+            <TextBlock Text="Retrieve Users by ID Range:" FontSize="18" FontWeight="Bold" 
+                       Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
+            <TextBlock Text="Start ID:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+            <TextBox x:Name="StartIdTextBox" Width="200" Height="30"
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
+            <TextBlock Text="End ID:" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
+            <TextBox x:Name="EndIdTextBox" Width="200" Height="30"
+                     Background="{DynamicResource TextBoxBackgroundBrush}" 
+                     Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
+            <Button Content="Get Users" Width="200" Click="GetUsersByRange_Click"
+                    Background="{DynamicResource ButtonBrush}" 
+                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
+            <!-- This DataGrid is intended to display the retrieved users -->
+            <DataGrid x:Name="UsersDataGrid" AutoGenerateColumns="False" 
+                HorizontalAlignment="Center" 
+                Background="{DynamicResource TextBoxBackgroundBrush}" 
+                Foreground="{DynamicResource ForegroundBrush}" 
+                CanUserAddRows="False" 
+                CanUserDeleteRows="False"
+                CanUserResizeColumns="False"
+                CanUserResizeRows="False"
+                CanUserReorderColumns="False"
+                IsReadOnly="True"
+                GridLinesVisibility="All"
+                RowBackground="#222222"
+                AlternatingRowBackground="#333333"
+                BorderBrush="{DynamicResource ForegroundBrush}"
+                BorderThickness="1"
+                HeadersVisibility="Column"
+                ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                Margin="0,10,0,0">
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding ID}" Width="Auto"/>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="Auto"/>
+                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="Auto"/>
+                    <DataGridTextColumn Header="BulletElo" Binding="{Binding BulletElo}" Width="Auto"/>
+                    <DataGridTextColumn Header="BlitzElo" Binding="{Binding BlitzElo}" Width="Auto"/>
+                    <DataGridTextColumn Header="RapidElo" Binding="{Binding RapidElo}" Width="Auto"/>
+                    <DataGridTextColumn Header="CreatedAt" Binding="{Binding CreatedAt}" Width="Auto"/>
+                    <DataGridTextColumn Header="IsAdmin" Binding="{Binding IsAdmin}" Width="Auto"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </Grid>
+</Page>

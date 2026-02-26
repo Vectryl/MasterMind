@@ -1,0 +1,237 @@
+﻿@page
+@using Model;
+@model MasterMindWebBrowserService.Pages.ProfileModel
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+    <link rel="stylesheet" href="~/css/profile.css" />
+
+    User user = (User)ViewData["User"];
+}
+<div class="profile-page-container">
+    <div class="user-container item">
+        <div class="partial-data">
+            <p><strong>Username:</strong> @Model.Profile.Name</p>
+            <p><strong>Joined On:</strong> @Model.Profile.CreatedAt.ToString("MMMM dd, yyyy")</p>
+            @if (Constants.IsBot(Model.Profile))
+            {
+                <p><strong>Comment: </strong> I'm just a bot</p>
+            }
+        </div>
+        <div class="partition"></div>
+        <div class="partial-data">
+            <p><strong>Bullet Elo:</strong> @Model.Profile.BulletElo</p>
+            <p><strong>Blitz Elo:</strong> @Model.Profile.BlitzElo</p>
+            <p><strong>Rapid Elo:</strong> @Model.Profile.RapidElo</p>
+        </div>
+    </div>
+    @if (Model.IsOwnPage)
+    {
+        <form class="user-container item" method="post" onsubmit="return update()">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+            <div class="partial-data">
+                <div class="form-field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="Name"
+                           placeholder="@Model.Profile.Name"
+                           class="input-field"
+                           required>
+                </div>
+                <div class="form-field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="Email"
+                           placeholder="@Model.Profile.Email"
+                           class="input-field"
+                           required>
+                </div>
+                <div class="form-field">
+                    <label for="CurrentPassword">Current Password</label>
+                    <input type="password" id="CurrentPassword" name="CurrentPassword"
+                           placeholder="Required for verification"
+                           class="input-field"
+                           required>
+                </div>
+            </div>
+            <div class="partial-data">
+                <div class="form-field">
+                    <label for="NewPassword">New Password</label>
+                    <input type="password" id="NewPassword" name="NewPassword"
+                           placeholder="New Password"
+                           class="input-field"
+                           required>
+                </div>
+                <div class="form-field">
+                    <label for="NewPasswordConfirmation">Confirm Password</label>
+                    <input type="password" id="NewPasswordConfirmation" name="NewPasswordConfirmation"
+                           placeholder="Re-enter new password"
+                           class="input-field"
+                           required>
+                </div>
+                <hr />
+                <div class="form-submit">
+                    <button type="submit" class="btn">Save Changes</button>
+                </div>
+            </div>
+            <input style="visibility: hidden; display: none" type="text" id="IsPasswordF" name="IsPassword"
+                   value="False"
+                   required>
+        </form>
+        <form class="user-container item" method="post" onsubmit="return updatePassword()">
+            @if (TempData["PasswordErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["PasswordErrorMessage"]
+                </div>
+            }
+            @if (TempData["PasswordSuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["PasswordSuccessMessage"]
+                </div>
+            }
+            <div class="partial-data">
+                <div class="form-field">
+                    <label for="CurrentPassword">Current Password</label>
+                    <input type="password" id="CurrentPassworda" name="CurrentPassword"
+                           placeholder="Required for verification"
+                           class="input-field"
+                           required>
+                </div>
+            </div>
+            <div class="partial-data">
+                <div class="form-field">
+                    <label for="NewPassword">New Password</label>
+                    <input type="password" id="NewPassworda" name="NewPassword"
+                           placeholder="New Password"
+                           class="input-field"
+                           required>
+                </div>
+                <div class="form-field">
+                    <label for="NewPasswordConfirmation">Confirm Password</label>
+                    <input type="password" id="NewPasswordConfirmationa" name="NewPasswordConfirmation"
+                           placeholder="Re-enter new password"
+                           class="input-field"
+                           required>
+                </div>
+                <hr />
+                <div class="form-submit">
+                    <button type="submit" class="btn">Save Changes</button>
+                </div>
+            </div>
+
+            <input style="visibility: hidden; display: none" type="text" id="IsPasswordT" name="IsPassword"
+                   value="True"
+                   required>
+
+            <input style="visibility: hidden; display: none" type="text" id="usernameP" name="Name"
+                   value="N"
+                   required>
+            <input style="visibility: hidden; display: none" type="tel" id="emailP" name="Email"
+                   value="N"
+                   required>
+        </form>
+    }
+    <div class="recent-games-data-container item">
+        <h2>Completed Games</h2>
+        <table class="games-table">
+            <thead>
+                <tr>
+                    <th>Players</th>
+                    <th class="result-col">Result</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.RecentGames != null && Model.RecentGames.GameLogs.Any())
+                {
+                    foreach (var game in Model.RecentGames.GameLogs)
+                    {
+
+                        <tr>
+                            <td>
+                                <div class="player-info">
+                                    <a href="/Profile?username=@game.Player1.Name">@game.Player1.Name (@EloCalculator.GetEloByTimeControl(game.Player1, EloCalculator.DetermineTimeControl(game.TimeControl)))</a>
+                                    <a href="/Profile?username=@game.Player2.Name">@game.Player2.Name (@EloCalculator.GetEloByTimeControl(game.Player2, EloCalculator.DetermineTimeControl(game.TimeControl)))</a>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="result">
+                                    <span class="player1-result">
+                                        @(
+                                            game.Winner == game.Player1.ID ? 1 : game.Winner == 1 ? 0.5 : 0
+                                            )
+                                    </span>
+                                    <span class="player2-result">
+                                        @(
+                                            game.Winner == game.Player2.ID ? 1 : game.Winner == 1 ? 0.5 : 0
+                                            )
+                                    </span>
+                                </div>
+                            </td>
+                            <td>@game.Started.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5">No recent games found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+    function update() {
+            let username = document.getElementById("username").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let verifyCurrentPassword =  document.getElementById("CurrentPassword").value.trim();
+            let password = document.getElementById("NewPassword").value.trim();
+            let confirmPassword = document.getElementById("NewPasswordConfirmation").value.trim();
+
+            if (!username || !email || !verifyCurrentPassword || !password || !confirmPassword) {
+                alert("All fields are required!");
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return false;
+            }
+
+            return true;
+        }
+
+        function updatePassword() {
+
+            let verifyCurrentPassword =  document.getElementById("CurrentPassworda").value.trim();
+            let password = document.getElementById("NewPassworda").value.trim();
+            let confirmPassword = document.getElementById("NewPasswordConfirmationa").value.trim();
+
+            if (!verifyCurrentPassword || !password || !confirmPassword) {
+                alert("All fields are required!");
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return false;
+            }
+
+            return true;
+        }
+
+
+</script>

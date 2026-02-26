@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MasterMind", "MasterMind\MasterMind.csproj", "{F96BCDE3-587E-4B9E-929D-521FB3683600}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "Model\Model.csproj", "{A1C52D33-EDD4-4197-AA23-586A125E32B3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API", "API\API.csproj", "{890DCC8A-A702-4545-86B3-8805EB2D6ED3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F96BCDE3-587E-4B9E-929D-521FB3683600}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F96BCDE3-587E-4B9E-929D-521FB3683600}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F96BCDE3-587E-4B9E-929D-521FB3683600}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F96BCDE3-587E-4B9E-929D-521FB3683600}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1C52D33-EDD4-4197-AA23-586A125E32B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1C52D33-EDD4-4197-AA23-586A125E32B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1C52D33-EDD4-4197-AA23-586A125E32B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1C52D33-EDD4-4197-AA23-586A125E32B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{890DCC8A-A702-4545-86B3-8805EB2D6ED3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{890DCC8A-A702-4545-86B3-8805EB2D6ED3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{890DCC8A-A702-4545-86B3-8805EB2D6ED3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{890DCC8A-A702-4545-86B3-8805EB2D6ED3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

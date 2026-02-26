@@ -1,0 +1,3 @@
+﻿In the StartServerDiscovery function in App.xaml, the "commonBases" and "commonEnds" need 
+to be tailored to the current setup. I have no domain name, and the setup is my pc connected 
+to my phones hotspot, hence the addresses frequently change.

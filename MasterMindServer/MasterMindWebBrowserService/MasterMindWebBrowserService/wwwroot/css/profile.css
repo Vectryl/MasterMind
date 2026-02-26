@@ -1,0 +1,209 @@
+﻿.profile-page-container {
+    display: grid;
+}
+
+.item {
+    margin: 0.5rem 4rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: var(--bg-color2);
+    box-shadow: 0px 0px 3px 1px rgb(71 71 71 / 70%);
+}
+
+.user-container {
+    display: flex;
+    justify-content: space-evenly;
+}
+
+    .user-container p {
+        margin: 8px 0;
+    }
+
+.recent-games-data-container {
+    display: grid;
+    justify-items: center;
+}
+
+.games-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    table-layout: fixed;
+    border-spacing: 0;
+}
+
+    .games-table thead th {
+        width: 100%;
+        background-color: #2a2a2a;
+        padding: 1rem;
+        text-align: left;
+        font-size: 0.9rem;
+        color: #bbb;
+        border-bottom: 2px solid #444;
+    }
+
+    .games-table tbody tr {
+        transition: background-color 0.3s;
+    }
+
+        .games-table tbody tr:nth-child(odd) {
+            background-color: var(--bg-color2);
+        }
+
+        .games-table tbody tr:nth-child(even) {
+            background-color: var(--bg-color1);
+            width: 2rem;
+        }
+
+        .games-table tbody tr:hover {
+            background-color: var(--bg-hover);
+        }
+
+    .games-table tbody td {
+        padding: 1rem;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #444;
+        vertical-align: middle;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+.player-info span {
+    display: block;
+    font-size: 0.95rem;
+    color: #ddd;
+}
+
+.result {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+}
+
+.games-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.player-info {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.result {
+    display: grid;
+    gap: 0.4rem;
+}
+
+@media (max-width: 767px) {
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    }
+
+    .item {
+        margin: 0.5rem;
+    }
+
+    .games-table tbody td {
+        text-overflow: unset;
+        overflow: scroll;
+    }
+
+    .result-col {
+        width: 2rem;
+        overflow: scroll;
+    }
+
+    .result {
+        justify-content: center;
+    }
+}
+
+label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: -0.25px;
+}
+
+.input-field {
+    padding: 0.1rem 0.15rem;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background-color: var(--bg-color1);
+    color: var(--text-color);
+}
+
+    .input-field:focus {
+        outline: none;
+        border-color: rgba(0,0,0,0.3);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .input-field::placeholder {
+        color: rgba(0,0,0,0.4);
+        font-weight: 300;
+    }
+
+hr {
+    visibility: collapse;
+    padding: 0.375em;
+}
+
+.btn {
+    width: 100%;
+    padding: 0.25rem;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 6px;
+    background: transparent;
+    font-weight: 500;
+    letter-spacing: 0.25px;
+    transition: all 0.2s ease;
+    background-color: var(--bg-color1);
+    color: var(--text-color);
+}
+
+    .btn:hover {
+        background: rgba(0,0,0,0.03);
+    }
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 6px;
+    font-size: 0.875rem;
+}
+
+.alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.form-field {
+    display: grid;
+}
+
+form .partial-data {
+    margin: 0 2px;
+}
+
+@media (max-width: 432px) {
+    .user-container {
+        flex-direction: column;
+    }
+
+    .btn {
+        padding: 0.75rem;
+    }
+}

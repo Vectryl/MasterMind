@@ -1,0 +1,318 @@
+﻿<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sys="clr-namespace:System;assembly=netstandard" 
+             xmlns:converters="clr-namespace:MasterMindMobile.Converters"
+             x:Class="MasterMindMobile.Pages.GamePage"
+             x:Name="GamePageRoot">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="GuessPinStyle" TargetType="BoxView">
+                <Setter Property="WidthRequest" Value="30"/>
+                <Setter Property="HeightRequest" Value="30"/>
+                <Setter Property="CornerRadius" Value="15"/>
+            </Style>
+
+            <Style x:Key="RedScorePinStyle" TargetType="BoxView">
+                <Setter Property="Color" Value="Red"/>
+                <Setter Property="WidthRequest" Value="10"/>
+                <Setter Property="HeightRequest" Value="10"/>
+                <Setter Property="CornerRadius" Value="5"/>
+            </Style>
+
+            <Style x:Key="YellowScorePinStyle" TargetType="BoxView">
+                <Setter Property="Color" Value="#FFD700"/>
+                <!-- Gold -->
+                <Setter Property="WidthRequest" Value="10"/>
+                <Setter Property="HeightRequest" Value="10"/>
+                <Setter Property="CornerRadius" Value="5"/>
+            </Style>
+
+            <converters:GreaterThanZeroConverter x:Key="GreaterThanZero"/>
+            <converters:NullToFalseConverter x:Key="NullToFalse"/>
+            <converters:InverseBooleanConverter x:Key="Inverse"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Top Section: Timer and Opponent Info Toggle -->
+        <StackLayout Grid.Row="0" Spacing="10" Padding="10" BackgroundColor="Black">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding RemainingTime, StringFormat='Time Left: {0:mm\\:ss}'}"
+                       FontSize="Medium"/>
+                <Button Text="{Binding OpponentSectionTitle}"
+                        Grid.Column="1"
+                        BackgroundColor="Transparent"
+                        TextColor="#2196F3"
+                        Command="{Binding ToggleOpponentSectionsCommand}"/>
+            </Grid>
+
+            <!-- Opponent Progress -->
+            <Frame IsVisible="{Binding ShowOpponentScores}"
+                   CornerRadius="5"
+                   BorderColor="LightGray"
+                   Padding="5">
+                <StackLayout Spacing="8">
+                    <Label Text="Opponent's Attempts"
+                           FontAttributes="Bold"
+                           FontSize="Small"/>
+                    <CollectionView ItemsSource="{Binding OpponentTurns}"
+                                    HorizontalScrollBarVisibility="Never">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="5" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding AttemptNumber, StringFormat='Attempt {0}'}"
+                                           FontSize="Micro"/>
+                                    <StackLayout Grid.Column="1" Orientation="Horizontal" Spacing="3">
+                                        <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=0}"/>
+                                        <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=1}"/>
+                                        <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=2}"/>
+                                        <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=3}"/>
+                                        <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=0}"/>
+                                        <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=1}"/>
+                                        <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=2}"/>
+                                        <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+                                            IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter=3}"/>
+                                    </StackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </StackLayout>
+            </Frame>
+        </StackLayout>
+
+        <!-- Main Game Area -->
+        <ScrollView Grid.Row="1" Padding="10">
+            <StackLayout Spacing="20">
+                <!-- Current Guess -->
+                <Frame BorderColor="LightGray" CornerRadius="10" Padding="10">
+                    <StackLayout Spacing="15">
+                        <Label Text="Your Current Guess" FontAttributes="Bold"/>
+                        <Grid ColumnSpacing="15" RowSpacing="10">
+                            <!-- Guess Pins -->
+                            <StackLayout Orientation="Horizontal" Spacing="15">
+                                <Button x:Name="Pin1" 
+                                    CornerRadius="30" 
+                                    HeightRequest="60" 
+                                    WidthRequest="60"
+                                    BackgroundColor="{Binding CurrentGuess[0]}"
+                                    BorderWidth="0"
+                                    Command="{Binding ApplyColorCommand}"
+                                    CommandParameter="0">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button"
+                                                Binding="{Binding CurrentGuess[0]}"
+                                                Value="{x:Static Color.Default}">
+                                            <Setter Property="BorderColor" Value="LightGray"/>
+                                            <Setter Property="BorderWidth" Value="2"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button x:Name="Pin2" 
+                                    CornerRadius="30" 
+                                    HeightRequest="60" 
+                                    WidthRequest="60"
+                                    BackgroundColor="{Binding CurrentGuess[1]}"
+                                    BorderWidth="0"
+                                    Command="{Binding ApplyColorCommand}"
+                                    CommandParameter="1">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button"
+                                            Binding="{Binding CurrentGuess[1]}"
+                                            Value="{x:Static Color.Default}">
+                                            <Setter Property="BorderColor" Value="LightGray"/>
+                                            <Setter Property="BorderWidth" Value="2"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button x:Name="Pin3" 
+                                    CornerRadius="30" 
+                                    HeightRequest="60" 
+                                    WidthRequest="60"
+                                    BackgroundColor="{Binding CurrentGuess[2]}"
+                                    BorderWidth="0"
+                                    Command="{Binding ApplyColorCommand}"
+                                    CommandParameter="2">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button"
+                                            Binding="{Binding CurrentGuess[2]}"
+                                            Value="{x:Static Color.Default}">
+                                            <Setter Property="BorderColor" Value="LightGray"/>
+                                            <Setter Property="BorderWidth" Value="2"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button x:Name="Pin4" 
+                                    CornerRadius="30" 
+                                    HeightRequest="60" 
+                                    WidthRequest="60"
+                                    BackgroundColor="{Binding CurrentGuess[3]}"
+                                    BorderWidth="0"
+                                    Command="{Binding ApplyColorCommand}"
+                                    CommandParameter="3">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button"
+                                            Binding="{Binding CurrentGuess[3]}"
+                                            Value="{x:Static Color.Default}">
+                                            <Setter Property="BorderColor" Value="LightGray"/>
+                                            <Setter Property="BorderWidth" Value="2"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </StackLayout>
+                        </Grid>
+                    </StackLayout>
+                </Frame>
+
+                <!-- Color Selection -->
+                <Frame BorderColor="LightGray" CornerRadius="10" Padding="10">
+                    <StackLayout Spacing="10">
+                        <Label Text="Select Color" FontAttributes="Bold"/>
+                        <FlexLayout Wrap="Wrap" JustifyContent="SpaceEvenly" AlignItems="Center">
+                            <!-- Color buttons with proper spacing -->
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Red}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Red"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Yellow}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Yellow"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Green}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Green"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Orange}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Orange"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Pink}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Pink"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Purple}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Purple"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.Blue}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="Blue"/>
+                            <Button Command="{Binding SelectColorCommand}" 
+                                    CommandParameter="{Binding Source={x:Static Color.White}}"
+                                    WidthRequest="45" HeightRequest="45" CornerRadius="22"
+                                    Margin="5" BackgroundColor="White"/>
+                        </FlexLayout>
+                    </StackLayout>
+                </Frame>
+
+                <!-- Previous Attempts -->
+                <StackLayout Spacing="10">
+                    <Label Text="Your Previous Attempts" 
+           FontAttributes="Bold"
+           FontSize="Medium"/>
+
+                    <CollectionView ItemsSource="{Binding Attempts}"
+                    VerticalOptions="Start">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Frame Padding="12" 
+                       CornerRadius="8" 
+                       BorderColor="LightGray"
+                       Margin="0,4">
+                                    <Grid RowSpacing="8">
+                                        <!-- Guess Pins -->
+                                        <StackLayout Grid.Row="0" 
+                                   Orientation="Horizontal" 
+                                   Spacing="10"
+                                   HorizontalOptions="Center">
+                                            <BoxView Color="{Binding GuessPins[0]}" 
+                                   Style="{StaticResource GuessPinStyle}"/>
+                                            <BoxView Color="{Binding GuessPins[1]}" 
+                                   Style="{StaticResource GuessPinStyle}"/>
+                                            <BoxView Color="{Binding GuessPins[2]}" 
+                                   Style="{StaticResource GuessPinStyle}"/>
+                                            <BoxView Color="{Binding GuessPins[3]}" 
+                                   Style="{StaticResource GuessPinStyle}"/>
+                                        </StackLayout>
+
+                                        <StackLayout Orientation="Horizontal" Spacing="5">
+                                            <!-- Red Pins -->
+                                            <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='0'}"/>
+                                            <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='1'}"/>
+                                            <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='2'}"/>
+                                            <BoxView Color="Red" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding RedPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='3'}"/>
+
+                                            <!-- Yellow Pins -->
+                                            <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='0'}"/>
+                                            <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='1'}"/>
+                                            <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='2'}"/>
+                                            <BoxView Color="Yellow" WidthRequest="10" HeightRequest="10"
+           IsVisible="{Binding YellowPins, Converter={StaticResource GreaterThanZero}, ConverterParameter='3'}"/>
+                                        </StackLayout>
+                                    </Grid>
+                                </Frame>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </StackLayout>
+            </StackLayout>
+        </ScrollView>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" Padding="10" ColumnSpacing="10">
+            <Button Text="Submit" 
+                    Command="{Binding SubmitGuessCommand}"
+                    IsEnabled="{Binding CanSubmit}"
+                    BackgroundColor="#4CAF50"
+                    CornerRadius="20"
+                    TextColor="White"/>
+            <Button Text="Forfeit" 
+                    Grid.Column="1"
+                    Command="{Binding ForfeitCommand}"
+                    BackgroundColor="#F44336"
+                    CornerRadius="20"
+                    TextColor="White"/>
+        </Grid>
+
+        <!-- GameOver Popup -->
+        <AbsoluteLayout IsVisible="{Binding GameOver}" 
+               VerticalOptions="FillAndExpand" 
+               HorizontalOptions="FillAndExpand"
+               BackgroundColor="#80000000">
+
+            <Frame AbsoluteLayout.LayoutBounds="0.5,0.5,-1,-1"
+         AbsoluteLayout.LayoutFlags="PositionProportional"
+         Padding="20" 
+         CornerRadius="10"
+         BackgroundColor="#333333"
+         WidthRequest="300">
+                <StackLayout Spacing="15">
+                    <Label Text="{Binding GameResult}" 
+                 FontSize="Large" 
+                 HorizontalOptions="Center"/>
+                    <Button Text="Play Again" 
+                  Command="{Binding PlayAgainCommand}"
+                  BackgroundColor="#2196F3"
+                  TextColor="#ddd"
+                  CornerRadius="20"/>
+                </StackLayout>
+            </Frame>
+        </AbsoluteLayout>
+    </Grid>
+</ContentPage>

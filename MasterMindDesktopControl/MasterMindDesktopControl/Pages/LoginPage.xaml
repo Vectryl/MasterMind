@@ -1,0 +1,12 @@
+﻿<Page x:Class="MasterMindDesktopControl.LoginPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Login">
+    <Grid>
+        <!-- Optional: display a loading indicator -->
+        <TextBlock Text="Loading..." 
+                   HorizontalAlignment="Center" 
+                   VerticalAlignment="Center" 
+                   FontSize="18"/>
+    </Grid>
+</Page>

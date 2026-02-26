@@ -1,0 +1,211 @@
+﻿@page
+@model MasterMindWebBrowserService.Pages.GuideModel
+@{
+    ViewData["Title"] = "Guide";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<!-- Inline styles specific to the Guide page -->
+<style>
+    .guide-body {
+        font-family: sans-serif;
+        line-height: 1.5;
+        margin: 1rem;
+        color: var(--text-color);
+    }
+
+        .guide-body h1, .guide-body h2 {
+            color: var(--header-color);
+            margin-top: 1.5rem;
+        }
+
+    .board-explanation {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .panel {
+        border: 1px solid var(--input-border-color);
+        background: var(--form-bg-color);
+        border-radius: 4px;
+        padding: 1rem;
+        margin-right: 1rem;
+        margin-bottom: 1rem;
+        width: calc(50% - 1rem);
+        box-sizing: border-box;
+    }
+
+        .panel h3 {
+            margin-top: 0;
+        }
+
+    .row {
+        display: flex;
+        align-items: center;
+        margin: 0.5rem 0;
+    }
+
+    .pegs, .scores {
+        display: flex;
+    }
+
+    .peg, .score-pin {
+        display: inline-block;
+        border-radius: 50%;
+        margin: 2px;
+        box-shadow: 0 0 2px rgba(0,0,0,0.3);
+    }
+
+    .peg {
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--input-border-color);
+    }
+
+    .score-pin {
+        width: 14px;
+        height: 14px;
+        border: 1px solid var(--input-border-color);
+    }
+    /* Colors */
+    .red {
+        background: Red;
+    }
+
+    .yellow {
+        background: Yellow;
+    }
+
+    .green {
+        background: Green;
+    }
+
+    .blue {
+        background: Blue;
+    }
+
+    .orange {
+        background: Orange;
+    }
+
+    .purple {
+        background: Purple;
+    }
+
+    .pink {
+        background: Pink;
+    }
+
+    .white {
+        background: White;
+        border: 1px solid #ccc;
+    }
+
+    .score-red {
+        background: Red;
+    }
+        
+    .score-yellow {
+        background: Yellow;
+    }
+
+    .footer-guide {
+        margin-top: 2rem;
+        font-size: 0.8em;
+        text-align: center;
+        color: var(--text-color);
+    }
+</style>
+
+<div class="guide-body">
+    <h1>Mastermind: How to Play</h1>
+
+    <h2>1. Objective</h2>
+    <p>
+        Be the <strong>first</strong> to guess the secret code made of <strong>4 colored pegs</strong>.<br />
+        You have up to <strong>10 attempts</strong> to guess the exact color‑and‑position of each peg.
+    </p>
+
+    <h2>2. Board Layout</h2>
+    <div class="board-explanation">
+        <div class="panel">
+            <h3>Guesses</h3>
+            <p>Each row is one guess of exactly 4 pegs.</p>
+            <div class="row">
+                <div class="pegs">
+                    <span class="peg red"></span>
+                    <span class="peg blue"></span>
+                    <span class="peg green"></span>
+                    <span class="peg yellow"></span>
+                </div>
+            </div>
+        </div>
+        <div class="panel">
+            <h3>Scores</h3>
+            <p>Feedback does NOT show positions—only counts:</p>
+            <ul>
+                <li><span class="score-pin score-red"></span> = correct color <em>and</em> position</li>
+                <li><span class="score-pin score-yellow"></span> = correct color, <em>wrong</em> position</li>
+            </ul>
+        </div>
+    </div>
+
+    <h2>3. Rules</h2>
+    <ol>
+        <li>Exactly one peg of each color per guess (no duplicates).</li>
+        <li>Up to <strong>10 guesses</strong>; rows are numbered 1 … 10.</li>
+        <li>
+            After each guess, the small red/yellow pins tell you how close you are:
+            <ul>
+                <li>Red = right color <strong>and</strong> right spot.</li>
+                <li>Yellow = right color but <strong>wrong</strong> spot.</li>
+            </ul>
+        </li>
+        <li>The order of small pins is <em>not</em> tied to specific pegs.</li>
+        <li>Use feedback to eliminate possibilities and refine your next guess.</li>
+    </ol>
+
+    <h2>4. Available Colors</h2>
+    <div class="row pegs">
+        <span class="peg red"></span>
+        <span class="peg yellow"></span>
+        <span class="peg green"></span>
+        <span class="peg orange"></span>
+        <span class="peg pink"></span>
+        <span class="peg purple"></span>
+        <span class="peg blue"></span>
+        <span class="peg white"></span>
+    </div>
+
+    <h2>5. Example Walkthrough</h2>
+    <p>Secret code: 🔴 🟢 🔵 🟡 (Red, Green, Blue, Yellow)</p>
+    <div class="row">
+        <strong>Guess 1:</strong>
+        <div class="pegs">
+            <span class="peg pink"></span>
+            <span class="peg yellow"></span>
+            <span class="peg blue"></span>
+            <span class="peg green"></span>
+        </div>
+        ➔
+        <div class="scores">
+            <span class="score-pin score-red"></span>
+            <span class="score-pin score-yellow"></span>
+            <span class="score-pin score-yellow"></span>
+        </div>
+    </div>
+    <ul>
+        <li>1 red pin → Red is in correct spot.</li>
+        <li>2 yellow pins → Two other colors are in the code but in different spots.</li>
+    </ul>
+    <p>Use that to permute your next guess, and so on…</p>
+
+    <h2>6. Winning the Game</h2>
+    <p>
+        In multiplayer (online) mode, both players have the same secret code and up to 10 guesses. The first player to crack the code <strong>within</strong> the 10-turn limit wins the match. If neither player solves it, it's a draw.
+        In Games vs bots, the bots only play a move after you play a move. Some bots are <strong>VERY</strong> difficult to beat.
+    </p>
+</div>
+

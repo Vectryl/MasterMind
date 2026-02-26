@@ -1,0 +1,58 @@
+﻿@page
+@model MasterMindWebBrowserService.Pages.SignUpModel
+@{
+    ViewData["Title"] = "Sign Up";
+    Layout = "~/Pages/Shared/_FormLayout.cshtml";
+}
+<script type="text/javascript">
+    function signUp() {
+        let email = document.getElementById("email").value.trim();
+        let password = document.getElementById("password").value.trim();
+
+        if (!email || !password) {
+            alert("All fields are required!");
+            return false;
+        }
+
+        if (!passwordCheck(password)){
+            alert("password must have 8 characters");
+            return false;
+        }
+
+        return true;
+    }
+
+    function passwordCheck(password) {
+        return password.length > 7;
+    }
+
+</script>
+<div class="form-container">
+    <h1>Create an Account</h1>
+    <form id="signup-form" method="post" onsubmit="return signUp()">
+        @if (TempData["ErrorMessage"] != null)
+        {
+                <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+                </div>
+        }
+        <label for="username">Username</label>
+        <input type="text" id="username" name="UserName" placeholder="Enter a username" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="Email" placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="Password" placeholder="Enter your password" required>
+
+        <label for="confirm-password">Confirm Password</label>
+        <input type="password" id="confirm-password" name="ConfirmPassword" placeholder="Confirm your password" required>
+
+        <button type="submit" class="btn">Sign Up</button>
+    </form>
+
+
+    <div class="footer">
+        <p>Already have an account? <a href="Login">Log In</a></p>
+    </div>
+</div>

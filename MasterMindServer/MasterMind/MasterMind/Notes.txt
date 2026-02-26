@@ -1,0 +1,6 @@
+﻿The command: 
+New-NetFirewallRule -DisplayName "Allow Port 8081" -Direction Inbound -Protocol TCP -LocalPort 8081 -Action Allow
+
+Needs to be ran on Developer PowerShell with administrator privilege. For some reason, the program doesn't 
+request the port to be opened to it and even setting the port open for this program, MasterMind.exe, seems
+to not properly work.

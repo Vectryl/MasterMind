@@ -1,0 +1,119 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+    string userName = Model.UserName ?? "Guest";
+}
+<style>
+    .card_container {
+        display: flex;
+        flex-wrap: wrap;
+        background-color: var(--bg-color1);
+        gap: .75rem;
+        padding: 1em;
+        border-radius: 10px;
+    }
+
+    .card {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .5em;
+        align-items: center;
+        padding: 1em;
+        border-radius: 10px;
+        background-color: var(--bg-color2);
+        font-weight: 700;
+        font-size: 20px;
+    }
+
+    .play_button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 2.8rem;
+        width: 100%;
+        border-radius: 5px;
+        background-color: var(--bg-color-popout);
+        border: none;
+        color: inherit;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: 0.075rem;
+        cursor: pointer;
+        padding: 0 .5em;
+    }
+
+    .elo_display {
+        display: grid;
+        align-items: center;
+        justify-content: space-evenly;
+        justify-items: center;
+        background-color: var(--bg-color-popout);
+        border-radius: 10px;
+        padding: .25em;
+        width: 160px;
+    }
+    .link_color {
+        color: #007bff;
+    }
+</style>
+<div class="card_container">
+    @if (Model.IsLoggedIn)
+    {
+        <div class="card">
+            Welcome Back @Model.user.Name The MasterMind!
+        </div>
+        <div class="card">
+            <a href="Game" class="play_button">Play Online</a>
+        </div>
+        <div class="card">
+            <a href="Game" class="play_button">Play Vs Bot</a>
+        </div>
+    }
+    else{
+        <div class="card">
+            <p>Well... This Is Awkward... You Might Want To<a href="LogIn" class="link_color"> Log In</a>.</p>
+        </div>
+    }
+    <div class="card">
+        Did You Know? Alejandro Is A Cheater
+    </div>
+    <div class="card" style="justify-content: space-evenly">
+        <div class="elo_display">
+            <div id="bullet">Bullet</div>
+            Bullet Elo: @(Model.user == null ? "???" : Model.user.BulletElo)
+        </div>
+        <div class="elo_display">
+            <div id="blitz">Blitz</div>
+            Blitz Elo: @(Model.user == null ? "???" : Model.user.BlitzElo)
+        </div>
+        <div class="elo_display">
+            <div id="rapid">Rapid</div>
+            Rapid Elo: @(Model.user == null ? "???" : Model.user.RapidElo)
+        </div>
+    </div>
+    <div class="card"><p>Having trouble? Check out this <a class="link_color" href="Guide">Guide</a>.</p></div>
+</div>
+<script>
+        function getTimeControlText(timeControl) {
+
+        if (timeControl <= 120)
+            return '<svg version="1.1" id="_x32_" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32px" height="32px" viewBox="-128 -128 768.00 768.00" xml:space="preserve" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <style type="text/css">  .st0{fill:#c9cc24;}  </style> <g> <path class="st0" d="M495.212,16.785c-44.125-44.141-188.297,5.875-250.078,67.656S61.79,267.8,61.79,267.8l182.406,182.407 c0,0,121.563-121.579,183.359-183.36C489.321,205.082,539.337,60.91,495.212,16.785z"></path> <polygon class="st0" points="0.009,329.597 182.399,512.004 217.712,476.691 35.306,294.285 "></polygon> </g> </g></svg>';
+        else if (timeControl < 300)
+            return '<svg width="32px" height="32px" viewBox="0 0 1024.00 1024.00" class="icon" version="1.1" xmlns="http://www.w3.org/2000/svg" fill="#000000" transform="rotate(0)matrix(1, 0, 0, 1, 0, 0)" stroke="#000000" stroke-width="0.01024"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="2.048"></g><g id="SVGRepo_iconCarrier"><path d="M643.84 449.28l-243.2 435.2 76.8-332.8-102.4-12.8 230.4-448-76.8 345.6z" fill="#FAC546"></path><path d="M400.64 897.28c-1.28 0-2.56 0-5.12-1.28-6.4-2.56-8.96-8.96-7.68-15.36L462.08 563.2l-88.32-11.52c-3.84 0-7.68-2.56-10.24-6.4s-2.56-7.68 0-11.52l230.4-448c2.56-5.12 10.24-8.96 15.36-6.4 6.4 2.56 8.96 8.96 7.68 15.36l-74.24 331.52 101.12 11.52c3.84 0 7.68 2.56 10.24 6.4s1.28 8.96 0 11.52l-243.2 435.2c-1.28 3.84-5.12 6.4-10.24 6.4z m-6.4-368.64l84.48 10.24c3.84 0 6.4 2.56 8.96 5.12 2.56 2.56 2.56 6.4 2.56 10.24l-56.32 245.76 189.44-340.48-96-10.24c-3.84 0-6.4-2.56-8.96-5.12s-2.56-6.4-2.56-10.24l55.04-248.32-176.64 343.04z" fill="currentColor"></path></g></svg>';
+        else
+            return '<svg width="32px" height="32px" viewBox="-4 -4 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M5.06152 12C5.55362 8.05369 8.92001 5 12.9996 5C17.4179 5 20.9996 8.58172 20.9996 13C20.9996 17.4183 17.4179 21 12.9996 21H8M13 13V9M11 3H15M3 15H8M5 18H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>';
+
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        let bullet = document.getElementById('bullet');
+        let blitz = document.getElementById('blitz');
+        let rapid = document.getElementById('rapid');
+
+        bullet.innerHTML = getTimeControlText(60);
+        blitz.innerHTML = getTimeControlText(150);
+        rapid.innerHTML = getTimeControlText(300);
+    });
+</script>

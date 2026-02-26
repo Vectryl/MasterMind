@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MasterMindMobile.Pages.ErrorPage"
+             BackgroundColor="White">
+
+    <ContentPage.Content>
+        <StackLayout VerticalOptions="CenterAndExpand"
+                     HorizontalOptions="CenterAndExpand"
+                     Spacing="20"
+                     Padding="20">
+
+            <!-- Error Icon -->
+            <Label Text="⚠️"
+                   FontSize="Large"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
+
+            <!-- Error Message -->
+            <Label x:Name="ErrorMessageLabel"
+                   FontSize="Medium"
+                   TextColor="#CC0000"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   HorizontalTextAlignment="Center"/>
+
+            <!-- Retry Button -->
+            <Button x:Name="RetryButton"
+                    Text="Retry"
+                    BackgroundColor="#2196F3"
+                    TextColor="White"
+                    HorizontalOptions="Center"
+                    VerticalOptions="End"
+                    CornerRadius="20"
+                    WidthRequest="120"/>
+
+        </StackLayout>
+    </ContentPage.Content>
+</ContentPage>

@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchmakingService", "MatchmakingService\MatchmakingService.csproj", "{A5706958-8497-4689-841E-E876814A5D53}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "Model\Model.csproj", "{46DFF6A8-F527-4D67-9FE9-414CCB6C60D9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Host", "Host\Host.csproj", "{A358F04C-82B9-48EF-96E9-5A43002A206D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A5706958-8497-4689-841E-E876814A5D53}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A5706958-8497-4689-841E-E876814A5D53}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A5706958-8497-4689-841E-E876814A5D53}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A5706958-8497-4689-841E-E876814A5D53}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46DFF6A8-F527-4D67-9FE9-414CCB6C60D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46DFF6A8-F527-4D67-9FE9-414CCB6C60D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46DFF6A8-F527-4D67-9FE9-414CCB6C60D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46DFF6A8-F527-4D67-9FE9-414CCB6C60D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A358F04C-82B9-48EF-96E9-5A43002A206D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A358F04C-82B9-48EF-96E9-5A43002A206D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A358F04C-82B9-48EF-96E9-5A43002A206D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A358F04C-82B9-48EF-96E9-5A43002A206D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

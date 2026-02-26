@@ -1,0 +1,70 @@
+﻿<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:MasterMindMobile.Behaviors"
+             x:Class="MasterMindMobile.Pages.LoginPage"
+             Title="Login"
+             BackgroundColor="{StaticResource DarkBackground}">
+
+    <ScrollView>
+        <StackLayout Padding="30" Spacing="20">
+            <!-- Header -->
+            <Label Text="Welcome Back!"
+                   TextColor="{StaticResource PrimaryGreen}"
+                   FontSize="Title"
+                   HorizontalOptions="Center"/>
+
+            <!-- Email -->
+            <Entry x:Name="Email"
+                   Placeholder="Email"
+                   Keyboard="Email"
+                   TextColor="{StaticResource TextWhite}"
+                   PlaceholderColor="{StaticResource TextWhite}"
+                   BackgroundColor="{StaticResource CardBackground}">
+                <Entry.Behaviors>
+                    <behaviors:EmailValidationBehavior/>
+                </Entry.Behaviors>
+            </Entry>
+
+            <!-- Password -->
+            <Entry x:Name="Password"
+                   Placeholder="Password"
+                   IsPassword="True"
+                   TextColor="{StaticResource TextWhite}"
+                   PlaceholderColor="{StaticResource TextWhite}"
+                   BackgroundColor="{StaticResource CardBackground}"/>
+
+            <!-- Activity Indicator -->
+            <ActivityIndicator x:Name="ActivityIndicator"
+                   Color="{StaticResource PrimaryGreen}"
+                   IsRunning="False"
+                   IsVisible="True"
+                   HorizontalOptions="Center"/>
+
+            <!-- Modified Error Label -->
+            <Label x:Name="ErrorLabel"
+                TextColor="{StaticResource ErrorRed}"
+                FontSize="Small"
+                IsVisible="false"
+                HorizontalOptions="Center"
+                Margin="0,10"/>
+
+            <!-- Login Button -->
+            <Button x:Name="LoginButton"
+                    Text="Login"
+                    BackgroundColor="{StaticResource PrimaryGreen}"
+                    TextColor="{StaticResource TextWhite}"
+                    CornerRadius="25"
+                    Clicked="OnLoginClicked"/>
+
+            <!-- Signup Link -->
+            <Label x:Name="SignupLink"
+                   Text="Don't have an account? Sign Up"
+                   TextColor="{StaticResource PrimaryGreen}"
+                   HorizontalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSignupTapped"/>
+                </Label.GestureRecognizers>
+            </Label>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

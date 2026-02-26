@@ -1,0 +1,258 @@
+﻿@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    string sideBarCollapsed = "false";
+    HttpContextAccessor.HttpContext.Request.Cookies.TryGetValue("sideBarCollapsed", out sideBarCollapsed);
+}
+<!DOCTYPE html>
+<html id="html" lang="en" data-theme="@ViewData["theme"]">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MasterMindMVC</title>
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/mainlayout.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="main-layout">
+        <!-- Sidebar Navigation -->
+        <aside class='sidebar @(sideBarCollapsed == "true" ? "collapsed" : "")'>
+            <!-- Sidebar content here -->
+            <div>
+                <div class="logo">
+                    <a href="/" class="brand">MasterMind</a>
+                </div>
+                <nav>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="Index" class="nav-link @(ViewData["Title"]?.ToString() == "Home" ? "active" : "")">🏠 Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="Game" class="nav-link @(ViewData["Title"]?.ToString() == "Game" ? "active" : "")">▶️ Game</a>
+                        </li>
+
+
+                        @if (ViewData["UserName"] != null && ViewData["UserName"].ToString() != "Guest")
+                        {
+                            <li class="nav-item">
+                                <a href="Profile" class="nav-link @(ViewData["Title"]?.ToString() == "Profile" ? "active" : "")">👤 Profile</a>
+                            </li>
+                            <li class="nav-item">
+                                <form method="post" asp-controller="General" asp-action="Logout">
+                                    <button type="submit" class="nav-link">🚪 Log Out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a href="SignUp" class="nav-link bg-color-popout">🖐 Sign Up</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="LogIn" class="nav-link">👋 Log In</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+            <div>
+                <button id="toggle-theme" class="toggle-button" onclick="toggleTheme()">
+                    <span id="theme-icon">☀️</span>
+                </button>
+                <button class="toggle-sidebar">☰</button>
+            </div>
+        </aside>
+
+        <div class="mobile-header">
+            <button class="toggle-sidebar-mobile">☰</button>
+            <div class="brand">MasterMind</div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="content @(sideBarCollapsed == "true" ? "main-expanded" : "")">
+
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+            <footer>
+                <div class="footer">
+                    &copy; 2024 - MasterMindMVC - <a href="Privacy">Privacy</a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>-->
+    <script>
+        // Get the elements
+        const sidebar = document.querySelector('.sidebar');
+        const toggleButton = document.querySelector('.toggle-sidebar');
+        const toggleButtonMobile = document.querySelector('.toggle-sidebar-mobile');
+        const content = document.querySelector('.content');
+
+        // Store original nav-link content in a data attribute for later restoration
+        const navLinks = sidebar.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (!link.getAttribute('data-original-content')) {
+                link.setAttribute('data-original-content', link.innerHTML); // Save the original content for later use
+            }
+        });
+
+        const emojiConstants = ["🏠", "▶️", "🖐", "👋"];
+        // Function to update the nav-links content based on collapsed state
+        function updateNavLinks(sidebar, isCollapsed) {
+            const logo = sidebar.querySelectorAll('.brand')[0];
+            logo.innerHTML = isCollapsed ? "M" : "MasterMind";
+
+            const navLinks = sidebar.querySelectorAll('.nav-link');
+            if (!navLinks[2].classList.contains('bg-color-popout')) {
+                emojiConstants[2] = "👤";
+                emojiConstants[3] = "🚪";
+            }
+            for (let i = 0; i < navLinks.length; i++) {
+                if (isCollapsed) {
+
+                    navLinks[i].innerHTML = emojiConstants[i];
+                } else {
+                    navLinks[i].innerHTML = navLinks[i].getAttribute('data-original-content');
+                }
+            }
+        }
+
+        toggleButton.addEventListener('click', function () {
+            sidebar.classList.toggle('collapsed'); // Toggle the collapsed state
+            content.classList.toggle('main-expanded'); // Adjust content margin accordingly
+
+            // Update nav-link content based on the collapsed state
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            updateNavLinks(sidebar, isCollapsed);
+
+            // Save the current state (collapsed or expanded) to a cookie
+            setCookie('sideBarCollapsed', isCollapsed ? 'true' : 'false', 7); // Save for 7 days
+        });
+        toggleButtonMobile.addEventListener('click', function () {
+            sidebar.classList.toggle('open'); // Toggle open state
+
+            // Handle collapsed state for mobile
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            if (isCollapsed) {
+                sidebar.classList.toggle('collapsed');
+                content.classList.toggle('main-expanded'); // Adjust content margin accordingly
+            }
+
+            // Update nav-link content based on the collapsed state
+            updateNavLinks(sidebar, isCollapsed);
+        });
+
+        window.addEventListener('load', function () {
+            let isCollapsed = sidebar.classList.contains('collapsed');
+            if (window.innerWidth < 768) {
+                sidebar.classList.remove('collapsed'); // Toggle the collapsed state
+                content.classList.remove('main-expanded'); // Adjust content margin accordingly
+                isCollapsed = !isCollapsed;
+            }
+            sidebar.style.transition = 'width 0.3s ease, padding 0.3s ease';
+            updateNavLinks(sidebar, isCollapsed);
+        });
+        window.addEventListener('resize', async function () {
+            let isCollapsed = sidebar.classList.contains('collapsed');
+            const windowWidth = window.innerWidth;
+
+            if (windowWidth > 766) {
+                // Large screen logic
+                if (getCookie("sideBarCollapsed") === "true" && !isCollapsed) {
+                    toggleTransition();
+                    sidebar.classList.add('collapsed');
+                    content.classList.add('main-expanded');
+                    await sleep(5); // Delay for smooth transition
+                    toggleTransition();
+                    isCollapsed = !isCollapsed;
+                } else if (getCookie("sideBarCollapsed") !== "true" && isCollapsed) {
+                    toggleTransition();
+                    sidebar.classList.remove('collapsed');
+                    content.classList.remove('main-expanded');
+                    await sleep(5); // Delay for smooth transition
+                    toggleTransition();
+                }
+            } else {
+                // Small screen logic
+                if (isCollapsed) {
+                    sidebar.classList.remove('collapsed');
+                    content.classList.remove('main-expanded');
+                } else {
+                    sidebar.classList.remove('open');
+                }
+            }
+
+            // Update navigation links
+            updateNavLinks(sidebar, isCollapsed);
+        });
+
+
+        function toggleTransition() {
+            if (sidebar.style.transition) {
+                sidebar.style.transition = '';
+            } else {
+                sidebar.style.transition = 'width 0.3s ease, padding 0.3s ease';
+            }
+        }
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Function to set a cookie
+        function setCookie(name, value, days) {
+            const d = new Date();
+            d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+            let expires = "expires=" + d.toUTCString();
+            document.cookie = `${name}=${value};${expires};path=/`;
+        }
+        function getCookie(name) {
+            const decodedCookies = decodeURIComponent(document.cookie);
+            const cookieArray = decodedCookies.split(';');
+            for (let i = 0; i < cookieArray.length; i++) {
+                let cookie = cookieArray[i].trim();
+                if (cookie.startsWith(name + '=')) {
+                    return cookie.substring(name.length + 1);
+                }
+            }
+            return '';
+        }
+    </script>
+    <script>
+        // Helper to manage cookies
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
+        }
+
+        // Initialize theme based on cookies
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedTheme = getCookie("theme") || "dark"; // Default to dark mode
+            document.documentElement.setAttribute("data-theme", savedTheme);
+
+            const toggleIcon = document.getElementById("theme-icon");
+            toggleIcon.textContent = savedTheme === "dark" ? "🌙" : "☀️";
+        });
+
+        // Toggle theme and update cookie
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute("data-theme");
+            const newTheme = currentTheme === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", newTheme);
+            setCookie("theme", newTheme, 365); // Save preference for a year
+
+            const toggleIcon = document.getElementById("theme-icon");
+            toggleIcon.textContent = newTheme === "dark" ? "🌙" : "☀️";
+        }
+    </script>
+</body>
+</html>

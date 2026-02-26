@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MasterMindMobile.Pages.GameGuidePage"
+             Title="How to Play"
+             BackgroundColor="{DynamicResource BackgroundColor}">
+
+    <ScrollView Padding="20">
+        <StackLayout Spacing="25">
+
+            <!-- Title -->
+            <Label Text="MasterMind Guide"
+                   FontSize="Title"
+                   TextColor="{DynamicResource AccentColor}"
+                   HorizontalOptions="Center" />
+
+            <!-- 1. Objective -->
+            <Frame BorderColor="{DynamicResource FrameBorderColor}"
+                   CornerRadius="10"
+                   BackgroundColor="{DynamicResource FrameBackgroundColor}"
+                   Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Objective"
+                           FontSize="Large"
+                           TextColor="{DynamicResource AccentColor}" />
+                    <Label Text="Be the first to guess the secret code of 4 colored pegs within 10 tries."
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                </StackLayout>
+            </Frame>
+
+            <!-- 2. Board Layout -->
+            <Frame BorderColor="{DynamicResource FrameBorderColor}"
+                   CornerRadius="10"
+                   BackgroundColor="{DynamicResource FrameBackgroundColor}"
+                   Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Board Layout"
+                           FontSize="Large"
+                           TextColor="{DynamicResource AccentColor}" />
+                    <Label Text="Guesses: Each row is one guess of 4 pegs."
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                    <Label Text="Scores: Red pin = correct color and position; Yellow pin = correct color, wrong position."
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                </StackLayout>
+            </Frame>
+
+            <!-- 3. Rules -->
+            <Frame BorderColor="{DynamicResource FrameBorderColor}"
+                   CornerRadius="10"
+                   BackgroundColor="{DynamicResource FrameBackgroundColor}"
+                   Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Rules"
+                           FontSize="Large"
+                           TextColor="{DynamicResource AccentColor}" />
+                    <Label Text="• No duplicate colors in a guess.  
+• Exactly 10 rows (guesses).  
+• Feedback pins are unordered.  
+• Use feedback to refine next guess."
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                </StackLayout>
+            </Frame>
+
+            <!-- 4. Available Colors -->
+            <Frame BorderColor="{DynamicResource FrameBorderColor}"
+                   CornerRadius="10"
+                   BackgroundColor="{DynamicResource FrameBackgroundColor}"
+                   Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Available Colors"
+                           FontSize="Large"
+                           TextColor="{DynamicResource AccentColor}" />
+                    <StackLayout Orientation="Horizontal" Spacing="8">
+                        <BoxView Color="Red" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="Yellow" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="Green" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="Orange" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="Pink" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="Purple" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="Blue" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                        <BoxView Color="#ffffff" WidthRequest="30" HeightRequest="30" CornerRadius="15" />
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- 5. Example Walkthrough -->
+            <Frame BorderColor="{DynamicResource FrameBorderColor}"
+                   CornerRadius="10"
+                   BackgroundColor="{DynamicResource FrameBackgroundColor}"
+                   Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Example Walkthrough"
+                           FontSize="Large"
+                           TextColor="{DynamicResource AccentColor}" />
+                    <Label Text="Secret code: 🔴 🟢 🔵 🟡 (Red, Green, Blue, Yellow)"
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                    <Label Text="Guess 1: 🟪 🟨 🟦 🟩 ➔ 🔴 🟡 🟡"
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                </StackLayout>
+            </Frame>
+
+            <!-- 6. Winning the Game -->
+            <Frame BorderColor="{DynamicResource FrameBorderColor}"
+                   CornerRadius="10"
+                   BackgroundColor="{DynamicResource FrameBackgroundColor}"
+                   Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Winning the Game"
+                           FontSize="Large"
+                           TextColor="{DynamicResource AccentColor}" />
+                    <Label Text="First to solve within 10 tries wins. If neither solves, it's a draw."
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                    <Label Text="Bots play after your move; some bots can be very challenging!"
+                           TextColor="{DynamicResource BodyTextColor}"
+                           FontSize="Small" />
+                </StackLayout>
+            </Frame>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

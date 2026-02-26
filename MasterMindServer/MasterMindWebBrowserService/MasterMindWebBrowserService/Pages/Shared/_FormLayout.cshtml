@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="@ViewData["Theme"]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - MasterMindMVC</title>
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/formlayout.css" rel="stylesheet" />
+    <script>
+        // Helper to manage cookies
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
+        }
+
+        // Initialize theme based on cookies
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedTheme = getCookie("theme") || "dark"; // Default to dark mode
+            document.documentElement.setAttribute("data-theme", savedTheme);
+
+            const toggleIcon = document.getElementById("theme-icon");
+            toggleIcon.textContent = savedTheme === "dark" ? "🌙" : "☀️";
+        });
+
+        // Toggle theme and update cookie
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute("data-theme");
+            const newTheme = currentTheme === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", newTheme);
+            setCookie("theme", newTheme, 365); // Save preference for a year
+
+            const toggleIcon = document.getElementById("theme-icon");
+            toggleIcon.textContent = newTheme === "dark" ? "🌙" : "☀️";
+        }
+    </script>
+    <style>
+        /* Toggle Button Style */
+
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <div>
+        <!-- Main content of the page -->
+        <div class="form">
+            <header style="display: flex; justify-content: center;">
+                <a href="Index" class="logo text-light">
+                    MasterMind
+                </a>
+            </header>
+            @RenderBody()
+
+            <!-- Theme Toggle Button -->
+            <div style="text-align: center; margin-top: 1em;">
+                <button id="theme-toggle" onclick="toggleTheme()">
+                    <span id="theme-icon">☀️</span>
+                </button>
+            </div>
+        </div>
+        <footer>
+            <p style="text-align: center;">&copy; 2024 MasterMind. All Rights Reserved.</p>
+        </footer>
+    </div>
+</body>
+</html>

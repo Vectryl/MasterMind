@@ -1,0 +1,80 @@
+﻿<NavigationWindow x:Class="MasterMindDesktopControl.StartWindow"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  Title="MasterMind" ResizeMode="NoResize" WindowState="Normal"
+                  ShowsNavigationUI="False">
+    <NavigationWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Reference the theme resource dictionary -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Modern Bland Button Style -->
+            <Style x:Key="ModernNavButton" TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource ButtonBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="Padding" Value="8,4"/>
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="Width" Value="40"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource HoverButtonBrush}"/>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource PressedButtonBrush}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </NavigationWindow.Resources>
+
+    <NavigationWindow.Template>
+        <ControlTemplate TargetType="{x:Type NavigationWindow}">
+            <Grid Background="{DynamicResource BackgroundBrush}">
+                <DockPanel LastChildFill="True">
+                    <!-- Custom Navigation Bar -->
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Background="{DynamicResource BackgroundBrush}" Height="40">
+                        <!-- Modern Bland Navigation Buttons -->
+                        <Button x:Name="BackButton" Content="◄" Click="BackButton_Click" Style="{StaticResource ModernNavButton}"/>
+                        <Button x:Name="ForwardButton" Content="►" Click="ForwardButton_Click" Style="{StaticResource ModernNavButton}"/>
+
+                        <Button Content="User Control" Click="UserControlButton_Click" Margin="5" Width="120"
+                                Foreground="{DynamicResource ForegroundBrush}" Background="{DynamicResource ButtonBrush}"/>
+                        <Button Content="Matchmaking Control" Click="MatchmakingControlButton_Click" Margin="5" Width="150"
+                                Foreground="{DynamicResource ForegroundBrush}" Background="{DynamicResource ButtonBrush}"/>
+
+                        <!-- Theme Toggle Button (Uses a Brush Icon) -->
+                        <Button Click="ToggleTheme_Click" Margin="5" Width="40" Background="{DynamicResource BackgroundBrush}" BorderThickness="0">
+                            <Image Source="/Resources/theme-icon.png" Width="20" Height="20"/>
+                        </Button>
+
+                        <TextBlock Text="MasterMind" Foreground="{DynamicResource ForegroundBrush}"
+                                   VerticalAlignment="Center" Margin="10,0" FontSize="16"/>
+                    </StackPanel>
+
+                    <!-- Content Presenter for page content -->
+                    <ContentPresenter x:Name="PART_NavigationWindowContentPresenter"/>
+                </DockPanel>
+            </Grid>
+        </ControlTemplate>
+    </NavigationWindow.Template>
+
+    <!-- Set the initial page -->
+    <NavigationWindow.Source>
+        Pages/ConnectPage.xaml
+    </NavigationWindow.Source>
+</NavigationWindow>

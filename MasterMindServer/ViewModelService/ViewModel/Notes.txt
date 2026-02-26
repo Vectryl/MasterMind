@@ -1,0 +1,5 @@
+﻿The connection string setup in the BaseDB.cs file isn't very dynamic. Changes need to be made
+in some scenarios.
+
+The Nuget package Microsoft.Data.SqlClient needs to be reintalled in the ViewModel project due to some
+error causing one of its necessary files not properly transfering to te bin folder.
