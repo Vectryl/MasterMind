@@ -1,3 +1,11 @@
+***
+This was a school project, haven't touched this in multiple years now.
+
+Roughly a year ago, my PC's boot drive died, and so my access to my original github account was gone. I was able to extract some data out of it.
+Plenty other data was lost, including this project. Some of the data I managed to recover was a submission folder of this project, without the repository data.
+Thus, my beautiful commit history was gone.
+***
+
 This is a collection of the notes made for each project. Before running the projects, be sure to fully read this.
 
 //
